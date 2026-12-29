@@ -4,7 +4,7 @@ gdjs.RoyaumeCode.idToCallbackMap = new Map();
 gdjs.RoyaumeCode.GDModelesObjects1= [];
 
 
-gdjs.RoyaumeCode.userFunc0x977ed0 = function GDJSInlineCode(runtimeScene) {
+gdjs.RoyaumeCode.userFunc0x97af30 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // Généré par tools/injecter.mjs à partir de src/ : ne pas modifier ici.
 if (globalThis.__BYK_V !== 'my93e8b0') { globalThis.__BYK_V = 'my93e8b0'; globalThis.BYK = {}; }
@@ -396,7 +396,7 @@ BYK.QUETES = [
 
 }
 };
-gdjs.RoyaumeCode.userFunc0x9973d0 = function GDJSInlineCode(runtimeScene) {
+gdjs.RoyaumeCode.userFunc0x8e69a8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // Généré par tools/injecter.mjs à partir de src/ : ne pas modifier ici.
 if (!globalThis.BYK.lot1) { globalThis.BYK.lot1 = true;
@@ -669,7 +669,7 @@ if (!globalThis.BYK.lot1) { globalThis.BYK.lot1 = true;
 
 }
 };
-gdjs.RoyaumeCode.userFunc0x917af8 = function GDJSInlineCode(runtimeScene) {
+gdjs.RoyaumeCode.userFunc0x91bb68 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // Généré par tools/injecter.mjs à partir de src/ : ne pas modifier ici.
 if (!globalThis.BYK.lot2) { globalThis.BYK.lot2 = true;
@@ -978,7 +978,7 @@ gdjs.RoyaumeCode.eventsList0 = function(runtimeScene) {
 {
 
 
-gdjs.RoyaumeCode.userFunc0x977ed0(runtimeScene);
+gdjs.RoyaumeCode.userFunc0x97af30(runtimeScene);
 
 }
 
@@ -986,7 +986,7 @@ gdjs.RoyaumeCode.userFunc0x977ed0(runtimeScene);
 {
 
 
-gdjs.RoyaumeCode.userFunc0x9973d0(runtimeScene);
+gdjs.RoyaumeCode.userFunc0x8e69a8(runtimeScene);
 
 }
 
@@ -994,7 +994,7 @@ gdjs.RoyaumeCode.userFunc0x9973d0(runtimeScene);
 {
 
 
-gdjs.RoyaumeCode.userFunc0x917af8(runtimeScene);
+gdjs.RoyaumeCode.userFunc0x91bb68(runtimeScene);
 
 }
 
