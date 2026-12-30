@@ -4,41 +4,93 @@ gdjs.RoyaumeCode.idToCallbackMap = new Map();
 gdjs.RoyaumeCode.GDModelesObjects1= [];
 
 
-gdjs.RoyaumeCode.userFunc0x9b6068 = function GDJSInlineCode(runtimeScene) {
+gdjs.RoyaumeCode.userFunc0x99c260 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // Généré par tools/injecter.mjs à partir de src/ : ne pas modifier ici.
-if (globalThis.__BYK_V !== 'my9xp4jf') { globalThis.__BYK_V = 'my9xp4jf'; globalThis.BYK = {}; }
+if (globalThis.__BYK_V !== 'mya3yoez') { globalThis.__BYK_V = 'mya3yoez'; globalThis.BYK = {}; }
 if (!globalThis.BYK.lot0) { globalThis.BYK.lot0 = true;
 // ==== src/01-regles.js ====
 // Royaume Appât : règles et équilibrage. Aucune dépendance au moteur, testable avec Node (tools/simuler.mjs).
 const BYK = (globalThis.BYK = globalThis.BYK || {});
 
 BYK.CFG = {
-  rayonMax: 7, debutPeriodes: 600, dureePeriode: 180, horsLigneMax: 7200, horsLigneTaux: 0.6, delaiAppel: 30, butinAppel: 1.5,
-  maxEnnemis: 70, maxObjetsSol: 130, prix: { food: 3, wood: 4, iron: 6 }, stockBase: 60,
+  rayonMax: 8, debutPeriodes: 600, dureePeriode: 180, horsLigneMax: 7200, horsLigneTaux: 0.8, delaiAppel: 30, butinAppel: 1.5,
+  maxEnnemis: 36, maxObjetsSol: 130, prix: { food: 3, wood: 4, iron: 6, champi: 9, cerise: 12, glace: 16, coco: 22 }, stockBase: 60,
 };
 
-// sur : 'vide' (tuile), 'grass', 'path' | need : nombre de tuiles pour débloquer
+// sur : 'vide' (tuile), 'sol' (toute tuile de terre), 'path' | need : nombre de tuiles pour débloquer | bio : fait partie du pack de ce biome
 BYK.ITEMS = {
-  grass: { nom: 'Herbe', cat: 'tuiles', sur: 'vide', prix: 3, x: 1.03, appat: 0.1, desc: 'Fait pousser des ressources' },
-  path: { nom: 'Chemin', cat: 'tuiles', sur: 'vide', prix: 5, x: 1.04, appat: 1.5, desc: 'Les monstres arrivent au bout' },
-  tower: { nom: 'Tour', cat: 'tours', sur: 'grass', prix: 120, x: 1.7, appat: 2, desc: 'Envoie des soldats' },
-  tree: { nom: 'Sapins', cat: 'nature', sur: 'grass', prix: 24, x: 1.17, appat: 0.5, desc: 'Donne du bois', prod: ['wood', 0.055, 1] },
-  wheat: { nom: 'Blé', cat: 'nature', sur: 'grass', prix: 30, x: 1.17, appat: 0.5, need: 8, desc: 'Donne de la nourriture', prod: ['food', 0.075, 1] },
-  rocks: { nom: 'Rochers', cat: 'nature', sur: 'grass', prix: 45, x: 1.17, appat: 0.5, need: 10, desc: 'Donne du fer', prod: ['iron', 0.06, 1] },
-  bigtree: { nom: 'Grands arbres', cat: 'nature', sur: 'grass', prix: 160, x: 1.22, appat: 1, need: 22, desc: 'Beaucoup de bois', prod: ['wood', 0.07, 3] },
-  pumpkin: { nom: 'Citrouilles', cat: 'nature', sur: 'grass', prix: 190, x: 1.22, appat: 1, need: 26, desc: 'Beaucoup de nourriture', prod: ['food', 0.08, 4] },
-  crystal: { nom: 'Cristal', cat: 'nature', sur: 'grass', prix: 320, x: 1.24, appat: 2, need: 32, desc: 'Beaucoup de fer', prod: ['iron', 0.065, 3] },
-  spikes: { nom: 'Piques', cat: 'armes', sur: 'path', prix: 70, x: 1.3, appat: 2, need: 9, desc: 'Blessent et ralentissent' },
-  mine: { nom: 'Mine', cat: 'armes', sur: 'path', prix: 95, x: 1.3, appat: 2.5, need: 12, desc: 'Explose puis se réarme' },
-  ballista: { nom: 'Arbalète', cat: 'armes', sur: 'grass', prix: 210, x: 1.4, appat: 3, need: 14, desc: 'Tire vite, vise loin' },
-  cannon: { nom: 'Canon', cat: 'armes', sur: 'grass', prix: 340, x: 1.42, appat: 4, need: 20, desc: 'Boulets en zone' },
-  catapult: { nom: 'Catapulte', cat: 'armes', sur: 'grass', prix: 1100, x: 1.5, appat: 7, need: 36, desc: 'Écrase les foules' },
+  grass: { nom: 'Herbe', cat: 'tuiles', sur: 'vide', sol: 1, prix: 3, x: 1.03, desc: 'Fait pousser des ressources' },
+  path: { nom: 'Chemin', cat: 'tuiles', sur: 'vide', prix: 5, x: 1.04, desc: 'Relie un nid au château' },
+  solAutomne: { nom: 'Terre d’automne', cat: 'tuiles', sur: 'vide', sol: 1, bio: 'automne', prix: 8, x: 1.035, desc: 'Donne aussi des champignons' },
+  solCerisier: { nom: 'Pré fleuri', cat: 'tuiles', sur: 'vide', sol: 1, bio: 'cerisier', prix: 20, x: 1.035, desc: 'Donne aussi des cerises' },
+  solHiver: { nom: 'Neige', cat: 'tuiles', sur: 'vide', sol: 1, bio: 'hiver', prix: 90, x: 1.035, desc: 'Donne aussi de la glace' },
+  solDesert: { nom: 'Sable', cat: 'tuiles', sur: 'vide', sol: 1, bio: 'desert', prix: 350, x: 1.035, desc: 'Donne aussi des noix de coco' },
+  tower: { nom: 'Tour', cat: 'combat', sur: 'sol', prix: 120, x: 1.7, desc: 'Envoie des soldats' },
+  nest: { nom: 'Nid', cat: 'combat', sur: 'sol', prix: 90, x: 2.3, desc: 'Fait sortir des monstres à butin' },
+  tree: { nom: 'Sapins', cat: 'nature', sur: 'sol', prix: 24, x: 1.17, desc: 'Donne du bois', prod: ['wood', 0.055, 1] },
+  wheat: { nom: 'Blé', cat: 'nature', sur: 'sol', prix: 30, x: 1.17, need: 8, desc: 'Donne de la nourriture', prod: ['food', 0.075, 1] },
+  rocks: { nom: 'Rochers', cat: 'nature', sur: 'sol', prix: 45, x: 1.17, need: 10, desc: 'Donne du fer', prod: ['iron', 0.06, 1] },
+  mill: { nom: 'Moulin', cat: 'nature', sur: 'sol', prix: 140, x: 1.6, need: 18, desc: 'Double les champs voisins' },
+  bigtree: { nom: 'Grands arbres', cat: 'nature', sur: 'sol', prix: 160, x: 1.22, need: 22, desc: 'Beaucoup de bois', prod: ['wood', 0.07, 3] },
+  pumpkin: { nom: 'Citrouilles', cat: 'nature', sur: 'sol', prix: 190, x: 1.22, need: 26, desc: 'Beaucoup de nourriture', prod: ['food', 0.08, 4] },
+  crystal: { nom: 'Cristal', cat: 'nature', sur: 'sol', prix: 320, x: 1.24, need: 32, desc: 'Beaucoup de fer', prod: ['iron', 0.065, 3] },
+  maple: { nom: 'Érable', cat: 'nature', sur: 'sol', bio: 'automne', prix: 260, x: 1.2, desc: 'Beaucoup de bois', prod: ['wood', 0.07, 5] },
+  champis: { nom: 'Champignons', cat: 'nature', sur: 'sol', bio: 'automne', prix: 300, x: 1.2, desc: 'Donne des champignons', prod: ['champi', 0.06, 2] },
+  fleurs: { nom: 'Fleurs', cat: 'nature', sur: 'sol', bio: 'cerisier', prix: 700, x: 1.2, desc: 'Beaucoup de nourriture', prod: ['food', 0.08, 8] },
+  sakura: { nom: 'Cerisiers', cat: 'nature', sur: 'sol', bio: 'cerisier', prix: 900, x: 1.2, desc: 'Donne des cerises', prod: ['cerise', 0.06, 3] },
+  snowtree: { nom: 'Sapins blancs', cat: 'nature', sur: 'sol', bio: 'hiver', prix: 4200, x: 1.2, desc: 'Énormément de bois', prod: ['wood', 0.07, 12] },
+  ice: { nom: 'Glace', cat: 'nature', sur: 'sol', bio: 'hiver', prix: 5000, x: 1.2, desc: 'Donne des éclats de glace', prod: ['glace', 0.06, 4] },
+  snowman: { nom: 'Bonhomme', cat: 'nature', sur: 'sol', bio: 'hiver', prix: 3500, x: 1.5, desc: 'Endort les nids voisins' },
+  cactus: { nom: 'Cactus', cat: 'nature', sur: 'sol', bio: 'desert', prix: 18000, x: 1.2, desc: 'Énormément de nourriture', prod: ['food', 0.08, 22] },
+  palm: { nom: 'Palmiers', cat: 'nature', sur: 'sol', bio: 'desert', prix: 22000, x: 1.2, desc: 'Donne des noix de coco', prod: ['coco', 0.06, 6] },
+  spikes: { nom: 'Piques', cat: 'combat', sur: 'path', prix: 70, x: 1.3, need: 9, desc: 'Blessent et ralentissent' },
+  mine: { nom: 'Mine', cat: 'combat', sur: 'path', prix: 95, x: 1.3, need: 12, desc: 'Explose puis se réarme' },
+  ballista: { nom: 'Arbalète', cat: 'combat', sur: 'sol', prix: 210, x: 1.4, need: 14, desc: 'Vise un monstre, de loin' },
+  cannon: { nom: 'Canon', cat: 'combat', sur: 'sol', prix: 340, x: 1.42, need: 20, desc: 'Boulets en zone' },
+  catapult: { nom: 'Catapulte', cat: 'combat', sur: 'sol', prix: 1100, x: 1.5, need: 36, desc: 'Écrase les foules' },
 };
+BYK.ARME = (k) => k === 'spikes' || k === 'mine' || !!BYK.ARMES[k];
+BYK.estSol = (t) => !!(BYK.ITEMS[t] && BYK.ITEMS[t].sol);
+
+// Biomes : trouvés en envahissant une tour abandonnée posée sur leur sol, puis achetés une fois pour toutes
+BYK.BIOMES = {
+  automne: { nom: 'Automne', sol: 'solAutomne', res: 'champi', vig: 'maple' },
+  cerisier: { nom: 'Cerisiers', sol: 'solCerisier', res: 'cerise', vig: 'sakura' },
+  hiver: { nom: 'Hiver', sol: 'solHiver', res: 'glace', vig: 'snowtree' },
+  desert: { nom: 'Désert', sol: 'solDesert', res: 'coco', vig: 'palm' },
+};
+BYK.PRIX_BIOME = [2000, 18000, 120000, 600000]; // selon le nombre de biomes déjà achetés
+BYK.RES = { food: 'Nourriture', wood: 'Bois', iron: 'Fer', champi: 'Champignons', cerise: 'Cerises', glace: 'Glace', coco: 'Noix de coco' };
+// Tours abandonnées : [distance au château, biome, niveau des gardiens, nombre]
+BYK.RUINES = [[4, null, 1, 3], [4.6, 'automne', 1, 4], [5, null, 2, 4], [5, 'cerisier', 2, 5], [6, null, 3, 5], [6, 'hiver', 3, 6], [7, null, 4, 6], [7.5, 'desert', 4, 7], [8, null, 5, 7]];
+
+// Nids : tout monstre vient d'un nid. Pas de nid, pas de monstre.
+BYK.NIDS = [
+  { delai: 6.5, max: 4, f: 1, or: 1 },
+  { delai: 6, max: 4, f: 1.7, or: 1.9, cout: { coins: 220, iron: 15 } },
+  { delai: 5.5, max: 5, f: 2.9, or: 3.6, cout: { coins: 800, iron: 40 } },
+  { delai: 5, max: 5, f: 5, or: 6.6, cout: { coins: 3000, iron: 90 } },
+  { delai: 4.5, max: 6, f: 8.5, or: 12, cout: { coins: 11000, iron: 180 } },
+];
+
+// Voisinages. trio : 3 objets identiques côte à côte. Sinon : `de` reçoit l'effet quand il touche `pres`.
+BYK.VOISINS = {};
+for (const [k, n] of Object.entries({ tree: 'Forêt', wheat: 'Grand champ', rocks: 'Carrière', bigtree: 'Vieille forêt', pumpkin: 'Potager', crystal: 'Grotte', maple: 'Érablière', champis: 'Rond de sorcière', fleurs: 'Jardin', sakura: 'Verger', snowtree: 'Taïga', ice: 'Banquise', cactus: 'Jardin piquant', palm: 'Oasis' })) BYK.VOISINS['trio_' + k] = { nom: n, trio: k, vig: k, desc: 'Récolte x2', prod: 2 };
+Object.assign(BYK.VOISINS, {
+  moulin: { nom: 'Farine', de: ['wheat', 'pumpkin'], pres: ['mill'], vig: 'mill', desc: 'Récolte x2', prod: 2 },
+  forge: { nom: 'Forge', de: ['tower'], pres: ['rocks', 'crystal'], vig: 'rocks', desc: 'Soldats : dégâts +30 %', deg: 1.3 },
+  cantine: { nom: 'Cantine', de: ['tower'], pres: ['wheat', 'pumpkin', 'fleurs', 'cactus'], vig: 'wheat', desc: 'Soldats : vitesse +25 %', vit: 1.25 },
+  garnison: { nom: 'Garnison', de: ['ballista', 'cannon', 'catapult'], pres: ['tower'], vig: 'ballista', desc: 'Tire 30 % plus vite', cad: 1.3 },
+  brillant: { nom: 'Nid brillant', de: ['nest'], pres: ['crystal', 'ice'], vig: 'crystal', desc: 'Butin des monstres +40 %', or: 1.4 },
+  potion: { nom: 'Potion', de: ['tower'], pres: ['champis', 'palm'], vig: 'champis', desc: 'Soldats : vie +60 %', pv: 1.6 },
+  pollen: { nom: 'Pollen', de: ['sakura'], pres: ['fleurs'], vig: 'fleurs', desc: 'Récolte +50 %', prod: 1.5 },
+  sieste: { nom: 'Sieste', de: ['nest'], pres: ['snowman'], vig: 'snowman', desc: 'Monstres deux fois plus lents', lent: 0.5 },
+});
 
 BYK.TOURS = [
   { soldats: 2, vitesse: 0.9, stock: 30, rayon: 2.6, degats: 5, pv: 30 },
-  { soldats: 3, vitesse: 1.05, stock: 70, rayon: 3.3, degats: 8, pv: 55, cout: { coins: 260, wood: 30, iron: 15 } },
+  { soldats: 3, vitesse: 1.05, stock: 70, rayon: 3.3, degats: 8, pv: 55, cout: { coins: 260, wood: 25, iron: 10 } },
   { soldats: 5, vitesse: 1.2, stock: 140, rayon: 4.2, degats: 13, pv: 95, cout: { coins: 1100, wood: 110, iron: 70 } },
 ];
 BYK.CHATEAU = [
@@ -47,119 +99,199 @@ BYK.CHATEAU = [
   { stock: 220, prix: 1.6, cout: { coins: 3200, wood: 180, iron: 130 } },
 ];
 BYK.ARMES = {
-  ballista: { rayon: 2.6, degats: 13, zone: 0, cd: 1.3, vit: 5 },
-  cannon: { rayon: 2.1, degats: 18, zone: 0.55, cd: 2.4, vit: 3.4 },
-  catapult: { rayon: 3.4, degats: 55, zone: 0.85, cd: 4.2, vit: 2.2 },
+  ballista: { rayon: 2.6, degats: 24, zone: 0, cd: 2.2, vit: 5 },
+  cannon: { rayon: 2.1, degats: 30, zone: 0.55, cd: 3.8, vit: 3.4 },
+  catapult: { rayon: 3.4, degats: 85, zone: 0.85, cd: 6.5, vit: 2.2 },
 };
 BYK.ENNEMIS = {
-  minion: { pv: 12, vit: 0.4, or: 4, coup: 3, t: 0 },
-  rogue: { pv: 9, vit: 0.66, or: 5, coup: 3, t: 14 },
-  warrior: { pv: 46, vit: 0.26, or: 11, coup: 7, t: 28 },
-  mage: { pv: 28, vit: 0.33, or: 16, coup: 9, t: 48 },
+  minion: { pv: 12, vit: 0.4, or: 4, coup: 3, n: 1, p: 10 },
+  rogue: { pv: 9, vit: 0.66, or: 5, coup: 3, n: 2, p: 5 },
+  warrior: { pv: 46, vit: 0.26, or: 11, coup: 7, n: 3, p: 3 },
+  mage: { pv: 28, vit: 0.33, or: 16, coup: 9, n: 4, p: 2 },
 };
 BYK.AMELIOS = {
   epee: { nom: 'Épées', desc: 'Dégâts +15 %', max: 10, cout: { wood: 10, iron: 20 } },
   bottes: { nom: 'Bottes', desc: 'Vitesse +8 %', max: 10, cout: { wood: 25, iron: 8 } },
   sac: { nom: 'Sacs', desc: '1 objet porté en plus', max: 5, cout: { wood: 40, iron: 15 } },
   butin: { nom: 'Butin', desc: 'Pièces +10 %', max: 10, cout: { wood: 20, iron: 30 } },
+  // Une amélioration par biome, payée avec sa ressource
+  potion: { nom: 'Potions', desc: 'Vie des soldats +12 %', max: 5, bio: 'automne', cout: { champi: 12 } },
+  the: { nom: 'Thé', desc: 'Toutes les récoltes +10 %', max: 5, bio: 'cerisier', cout: { cerise: 12 } },
+  givre: { nom: 'Givre', desc: 'Monstres 6 % plus lents', max: 5, bio: 'hiver', cout: { glace: 12 } },
+  caravane: { nom: 'Caravane', desc: 'Prix de vente +10 %', max: 5, bio: 'desert', cout: { coco: 12 } },
 };
 BYK.PERIODES = {
   calme: { nom: 'Calme', desc: 'Tout est normal', res: 1, monstres: 1, vit: 1, cueillette: 1, gain: 1, soldats: 1 },
   pluie: { nom: 'Pluie', desc: 'Plus de ressources, récolte lente', res: 1.9, monstres: 1, vit: 1, cueillette: 0.45, gain: 1, soldats: 1 },
-  nuit: { nom: 'Nuit', desc: 'Les monstres affluent', res: 1, monstres: 2.1, vit: 1, cueillette: 1, gain: 1, soldats: 1 },
-  cerisiers: { nom: 'Cerisiers', desc: 'Tout va plus vite, récoltes doublées', res: 1.3, monstres: 1.2, vit: 1.5, cueillette: 1.6, gain: 2, soldats: 1 },
+  nuit: { nom: 'Nuit', desc: 'Les monstres affluent', res: 1, monstres: 1.7, vit: 1, cueillette: 1, gain: 1, soldats: 1 },
+  cerisiers: { nom: 'Printemps', desc: 'Tout va plus vite, récoltes doublées', res: 1.3, monstres: 1.2, vit: 1.5, cueillette: 1.6, gain: 2, soldats: 1 },
   famine: { nom: 'Famine', desc: 'Peu de ressources, moins de soldats', res: 0.35, monstres: 1, vit: 1, cueillette: 1, gain: 1, soldats: 0.6 },
 };
 BYK.CYCLE = ['pluie', 'nuit', 'calme', 'cerisiers', 'famine'];
 
+// Aventure : les 8 premières étapes servent de tutoriel, leur récompense arrive toute seule
+BYK.TUTO = 8;
 BYK.QUETES = [
   { txt: 'Pose ta tour sur l’herbe', but: 1, val: (s) => s.compte('tower'), or: 20 },
-  { txt: 'Pose 3 chemins depuis le château', but: 3, val: (s) => s.compte('path'), or: 25 },
-  { txt: 'Pose 4 herbes', but: 6, val: (s) => s.compte('grass'), or: 30 },
-  { txt: 'Élimine 5 monstres', but: 5, val: (s) => s.stats.tues, or: 40 },
-  { txt: 'Appâte une vague de monstres', but: 1, val: (s) => s.stats.vagues, or: 50 },
-  { txt: 'Vends des ressources au marché', but: 1, val: (s) => s.stats.ventes, or: 40 },
-  { txt: 'Plante 2 sapins', but: 2, val: (s) => s.compte('tree'), or: 60 },
-  { txt: 'Agrandis : 14 tuiles', but: 14, val: (s) => s.nbTuiles, or: 90 },
+  { txt: 'Pose le nid de monstres', but: 1, val: (s) => s.compte('nest'), or: 25 },
+  { txt: 'Agrandis avec 4 herbes', but: 9, val: (s) => s.nbTuiles, or: 30 },
+  { txt: 'Élimine 5 monstres', but: 5, val: (s) => s.stats.tues, or: 60 },
+  { txt: 'Vends des ressources au marché', but: 1, val: (s) => s.stats.ventes, or: 60 },
+  { txt: 'Plante 3 sapins côte à côte', but: 3, val: (s) => s.trio('tree'), or: 90 },
+  { txt: 'Appâte les monstres', but: 1, val: (s) => s.stats.vagues, or: 50 },
+  { txt: 'Relie un nid au château par un chemin', but: 1, val: (s) => s.nids.filter((n) => n.suiv).length, or: 90 },
+  { txt: 'Agrandis : 14 tuiles', but: 14, val: (s) => s.nbTuiles, or: 100 },
   { txt: 'Pose une arme ou un piège', but: 1, val: (s) => s.nbArmes(), or: 120 },
   { txt: 'Construis une 2e tour', but: 2, val: (s) => s.compte('tower'), or: 160 },
-  { txt: 'Améliore une tour au niveau 2', but: 2, val: (s) => s.niveauTour(), or: 250 },
-  { txt: 'Agrandis : 25 tuiles', but: 25, val: (s) => s.nbTuiles, or: 350 },
-  { txt: 'Atteins 40 d’appât', but: 40, val: (s) => Math.floor(s.appat), or: 450 },
+  { txt: 'Envahis une tour abandonnée', but: 1, val: (s) => s.stats.prises, or: 250 },
+  { txt: 'Améliore une tour au niveau 2', but: 2, val: (s) => s.niveauDe('tower'), or: 250 },
+  { txt: 'Améliore un nid au niveau 2', but: 2, val: (s) => s.niveauDe('nest'), or: 300 },
+  { txt: 'Découvre 4 voisinages', but: 4, val: (s) => Object.keys(s.carnet).length, or: 400 },
+  { txt: 'Agrandis : 30 tuiles', but: 30, val: (s) => s.nbTuiles, or: 450 },
   { txt: 'Élimine 200 monstres', but: 200, val: (s) => s.stats.tues, or: 600 },
   { txt: 'Améliore le château', but: 2, val: (s) => s.chateau, or: 900 },
-  { txt: 'Une tour au niveau 3', but: 3, val: (s) => s.niveauTour(), or: 1500 },
-  { txt: 'Agrandis : 50 tuiles', but: 50, val: (s) => s.nbTuiles, or: 2500 },
-  { txt: 'Atteins 100 d’appât', but: 100, val: (s) => Math.floor(s.appat), or: 4000 },
-  { txt: 'Château au niveau 3', but: 3, val: (s) => s.chateau, or: 6000 },
+  { txt: 'Débloque un biome', but: 1, val: (s) => Object.keys(s.biomes).length, or: 1200 },
+  { txt: 'Une tour au niveau 3', but: 3, val: (s) => s.niveauDe('tower'), or: 1500 },
+  { txt: 'Agrandis : 60 tuiles', but: 60, val: (s) => s.nbTuiles, or: 2500 },
+  { txt: 'Découvre 10 voisinages', but: 10, val: (s) => Object.keys(s.carnet).length, or: 4000 },
+  { txt: 'Débloque 2 biomes', but: 2, val: (s) => Object.keys(s.biomes).length, or: 6000 },
+  { txt: 'Château au niveau 3', but: 3, val: (s) => s.chateau, or: 7000 },
   { txt: 'Élimine 2 000 monstres', but: 2000, val: (s) => s.stats.tues, or: 9000 },
-  { txt: 'Un royaume de 100 tuiles', but: 100, val: (s) => s.nbTuiles, or: 20000 },
+  { txt: 'Un royaume de 100 tuiles', but: 100, val: (s) => s.nbTuiles, or: 15000 },
+  { txt: 'Un nid au niveau 5', but: 5, val: (s) => s.niveauDe('nest'), or: 20000 },
+  { txt: 'Débloque les 4 biomes', but: 4, val: (s) => Object.keys(s.biomes).length, or: 60000 },
+  { txt: 'Découvre 20 voisinages', but: 20, val: (s) => Object.keys(s.carnet).length, or: 80000 },
+  { txt: 'Un royaume de 200 tuiles', but: 200, val: (s) => s.nbTuiles, or: 150000 },
+];
+BYK.QUETE_V1 = [0, 2, 2, 3, 4, 4, 5, 8, 9, 10, 12, 15, 13, 16, 17, 19, 20, 20, 23, 24, 25, 25]; // anciennes sauvegardes : ancienne étape -> nouvelle
+// Missions : [compteur, texte, but du jour, but de la semaine, demande un nid]
+BYK.MISSIONS = [
+  ['tues', 'Élimine # monstres', 40, 600, 1], ['ramasses', 'Fais ramasser # objets', 80, 1200], ['poses', 'Pose # tuiles ou objets', 10, 60],
+  ['vagues', 'Appâte # fois', 3, 25, 1], ['ventes', 'Vends # fois au marché', 4, 30], ['ameliorations', 'Fais # améliorations', 2, 15],
 ];
 
 // ==== src/02-simulation.js ====
 // Simulation complète du royaume. Produit des événements (this.ev) lus par le rendu, l'interface et le son.
 (() => {
   const C = BYK.CFG, I = BYK.ITEMS, D4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  const JOUR = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000); }, SEM = () => Math.floor((JOUR() + 3) / 7); // jour et semaine (lundi) à l'heure locale
+  const sol = BYK.estSol;
   const key = (x, z) => x + ',' + z, rnd = (a, b) => a + Math.random() * (b - a), dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
   BYK.key = key;
 
   class Sim {
     constructor(save) {
       this.ev = []; this.ennemis = []; this.soldats = []; this.sol = []; this.tirs = []; this.id = 1; this.cases = new Map();
-      this.coins = 30; this.res = { food: 0, wood: 0, iron: 0 }; this.inv = { grass: 6, path: 4, tower: 1 }; this.achats = {};
-      this.temps = 0; this.chateau = 1; this.amel = { epee: 0, bottes: 0, sac: 0, butin: 0 }; this.quete = 0; this.periodesActives = true;
-      this.stats = { tues: 0, ventes: 0, gagne: 0, voles: 0, ramasses: 0, vagues: 0 }; this.cdAppel = 0; this._file = 0; this._tFile = 0; this.revenu = 0; this._gain = 0; this._tGain = 0; this._tSpawn = 3;
+      this.coins = 30; this.res = Object.fromEntries(Object.keys(BYK.RES).map((k) => [k, 0])); this.inv = { grass: 6, path: 4, tower: 1, nest: 1 }; this.achats = {};
+      this.temps = 0; this.chateau = 1; this.amel = Object.fromEntries(Object.keys(BYK.AMELIOS).map((k) => [k, 0])); this.carnet = {}; this.vus = {}; this.trouves = {}; this.biomes = {}; this.ruines = []; this.quete = 0; this.periodesActives = true;
+      this.stats = { tues: 0, ventes: 0, gagne: 0, voles: 0, ramasses: 0, vagues: 0, poses: 0, ameliorations: 0, prises: 0 }; this.rythme = 0; this._tuesAvant = 0; this.cdAppel = 0; this._file = 0; this._tFile = 0; this.revenu = 0; this._gain = 0; this._tGain = 0;
       this.options = { son: 1, musique: 1, ombres: true };
       if (save) this.charger(save);
-      else { this._poserCase(0, 0, 'castle'); this._poserCase(1, 0, 'grass'); this._poserCase(-1, 0, 'grass'); }
-      this.recalculer();
+      else { this._poserCase(0, 0, 'castle'); this._poserCase(1, 0, 'grass'); this._poserCase(-1, 0, 'grass'); this._poserCase(1, 1, 'grass'); this._poserCase(-1, 1, 'grass'); }
+      if (!this.ruines.length) this._semerRuines();
+      this.recalculer(); if (this.v1) this._migrerV1(); this.missions();
       if (save) for (const c of this.cases.values()) if (c.o === 'tower') this._recruter(c);
+      this.ev = [];
     }
     emit(t, d) { this.ev.push(Object.assign({ t }, d)); }
 
     // ---------- Sauvegarde ----------
     exporter() {
-      return { v: 1, date: Date.now(), coins: Math.floor(this.coins), res: this.res, inv: this.inv, achats: this.achats, temps: Math.round(this.temps), chateau: this.chateau,
-        amel: this.amel, quete: this.quete, periodesActives: this.periodesActives, stats: this.stats, revenu: this.revenu, options: this.options, tuto: this.tuto,
-        cases: [...this.cases.values()].map((c) => [c.x, c.z, c.t, c.o || 0, c.n || 0, c.r || 0]) };
+      return { v: 2, date: Date.now(), coins: Math.floor(this.coins), res: this.res, inv: this.inv, achats: this.achats, temps: Math.round(this.temps), chateau: this.chateau,
+        amel: this.amel, quete: this.quete, periodesActives: this.periodesActives, stats: this.stats, revenu: this.revenu, options: this.options, rythme: this.rythme, carnet: this.carnet, vus: this.vus, trouves: this.trouves, biomes: this.biomes, jour: this.jour, semaine: this.semaine,
+        ruines: this.ruines.map((r) => ({ ...r, etat: r.etat === 2 ? 1 : r.etat })), // un siège en cours reprend du début
+        cases: [...this.cases.values()].filter((c) => c.o !== 'ruine').map((c) => [c.x, c.z, c.t, c.o || 0, c.n || 0, c.r || 0]) };
     }
     charger(s) {
-      for (const k of ['coins', 'temps', 'chateau', 'quete', 'periodesActives', 'revenu', 'tuto']) if (s[k] !== undefined) this[k] = s[k];
-      for (const k of ['res', 'amel', 'stats', 'options']) Object.assign(this[k], s[k]);
-      if (s.stats && s.stats.vagues === undefined && this.quete >= 4) this.quete++; // quête « Appâte une vague » ajoutée après le Build v1
+      for (const k of ['coins', 'temps', 'chateau', 'quete', 'periodesActives', 'revenu', 'rythme', 'jour', 'semaine']) if (s[k] !== undefined) this[k] = s[k];
+      for (const k of ['res', 'amel', 'stats', 'options', 'carnet', 'vus', 'trouves', 'biomes']) Object.assign(this[k], s[k]);
+      this.ruines = s.ruines || []; if (s.v === 1) { this.v1 = true; if (s.stats && s.stats.vagues === undefined && this.quete >= 4) this.quete++; this.quete = BYK.QUETE_V1[this.quete] ?? 25; }
       this.inv = s.inv || {}; this.achats = s.achats || {};
       for (const [x, z, t, o, n, r] of s.cases) { this._poserCase(x, z, t); const c = this.cases.get(key(x, z)); if (o) { c.o = o; c.n = n || 1; c.r = r; c.cd = 1; } }
       const abs = Math.min(C.horsLigneMax, (Date.now() - (s.date || Date.now())) / 1000);
-      if (abs > 60 && this.revenu > 0) this.horsLigne = { duree: abs, coins: Math.floor(abs * this.revenu * C.horsLigneTaux) };
+      if (abs > 60 && this.revenu > 0) this.horsLigne = { duree: abs, coins: Math.floor(abs * this.revenu * C.horsLigneTaux), tues: Math.floor(abs * this.rythme * C.horsLigneTaux) };
     }
-    encaisserHorsLigne() { if (this.horsLigne) { this.gagner(this.horsLigne.coins, false); this.horsLigne = null; } }
+    // Parties d'avant les nids : jusqu'à deux bouts de chemin deviennent des nids, sinon un nid est offert
+    _migrerV1() {
+      this.v1 = false; const relies = [...this.cases.values()].filter((c) => c.t === 'path' && c.d > 1 && !c.o), bouts = relies.filter((c) => D4.filter(([a, b]) => { const v = this.case(c.x + a, c.z + b); return v && v.t === 'path'; }).length === 1).sort((a, b) => b.d - a.d).slice(0, 2);
+      for (const c of bouts) { c.t = 'grass'; c.o = 'nest'; c.n = this.nbTuiles > 60 ? 3 : this.nbTuiles > 25 ? 2 : 1; } if (bouts.length) this.achats.nest = bouts.length; else this.inv.nest = 1; this.recalculer();
+    }
+    encaisserHorsLigne() { if (this.horsLigne) { this.gagner(this.horsLigne.coins, false); this.stats.tues += this.horsLigne.tues; this._tuesAvant = this.stats.tues; this.horsLigne = null; } }
 
     // ---------- Royaume ----------
     _poserCase(x, z, t) { this.cases.set(key(x, z), { x, z, t, o: null, n: 0, r: 0, cd: 0, prod: rnd(4, 14), h: Math.abs((x * 73856093) ^ (z * 19349663)) % 1000 }); }
     case(x, z) { return this.cases.get(key(x, z)); }
     compte(k) { let n = 0; for (const c of this.cases.values()) if (c.t === k || c.o === k) n++; return n; }
-    nbArmes() { let n = 0; for (const c of this.cases.values()) if (c.o && I[c.o].cat === 'armes') n++; return n; }
-    niveauTour() { let n = 0; for (const c of this.cases.values()) if (c.o === 'tower') n = Math.max(n, c.n); return n; }
+    nbArmes() { let n = 0; for (const c of this.cases.values()) if (c.o && BYK.ARME(c.o)) n++; return n; }
+    trio(k) { return Math.max(0, ...[...this.cases.values()].filter((c) => c.o === k).map((c) => c.groupe || 1)); }
+    niveauDe(k) { let n = 0; for (const c of this.cases.values()) if (c.o === k) n = Math.max(n, c.n); return n; }
     recalculer() {
-      this.nbTuiles = this.cases.size; let a = 0, stock = C.stockBase + BYK.CHATEAU[this.chateau - 1].stock;
-      for (const c of this.cases.values()) { if (I[c.t]) a += I[c.t].appat; if (c.o) { a += I[c.o].appat * (c.n || 1); if (c.o === 'tower') stock += BYK.TOURS[c.n - 1].stock; } }
-      this.appat = Math.round(a * 10) / 10; this.stockMax = stock; this.version = (this.version || 0) + 1;
+      this.nbTuiles = 0; let stock = C.stockBase + BYK.CHATEAU[this.chateau - 1].stock;
+      for (const c of this.cases.values()) { if (c.o !== 'ruine') this.nbTuiles++; if (c.o === 'tower') stock += BYK.TOURS[c.n - 1].stock; }
+      this.stockMax = stock; this.version = (this.version || 0) + 1;
       // Chemins : parcours en largeur depuis le château
       for (const c of this.cases.values()) { c.d = -1; c.suiv = null; }
       const ch = this.case(0, 0); ch.d = 0; const q = [ch];
       while (q.length) { const c = q.shift(); for (const [dx, dz] of D4) { const v = this.case(c.x + dx, c.z + dz); if (v && v.t === 'path' && v.d < 0) { v.d = c.d + 1; v.suiv = c; q.push(v); } } }
-      const relies = [...this.cases.values()].filter((c) => c.t === 'path' && c.d > 0);
-      const voisins = (c) => D4.filter(([dx, dz]) => { const v = this.case(c.x + dx, c.z + dz); return v && (v.t === 'path' || v.t === 'castle'); }).length;
-      this.portes = relies.filter((c) => voisins(c) === 1);
-      if (!this.portes.length && relies.length) this.portes = [relies.reduce((m, c) => (c.d > m.d ? c : m))];
+      // Nids : reliés seulement s'ils touchent un chemin qui mène au château
+      this.nids = [...this.cases.values()].filter((c) => c.o === 'nest');
+      for (const n of this.nids) { const v = D4.map(([a, b]) => this.case(n.x + a, n.z + b)).filter((c) => c && c.d >= 0 && c.t === 'path').sort((a, b) => a.d - b.d)[0]; n.suiv = v || null; }
+      this._voisinages(); this._reperer();
+    }
+
+    // ---------- Voisinages ----------
+    _groupe(c, k) { const vu = new Set([c]), q = [c]; while (q.length) { const a = q.pop(); for (const [dx, dz] of D4) { const v = this.case(a.x + dx, a.z + dz); if (v && v.o === k && !vu.has(v)) { vu.add(v); q.push(v); } } } return vu; }
+    _liens(c) { // voisinages dont profite l'objet de cette case
+      const out = []; if (!c.o || c.o === 'ruine') return out; if (BYK.VOISINS['trio_' + c.o]) { c.groupe = this._groupe(c, c.o).size; if (c.groupe >= 3) out.push('trio_' + c.o); }
+      for (const id in BYK.VOISINS) { const v = BYK.VOISINS[id]; if (v.de && v.de.includes(c.o) && D4.some(([a, b]) => { const w = this.case(c.x + a, c.z + b); return w && v.pres.includes(w.o); })) out.push(id); } return out;
+    }
+    _voisinages() {
+      for (const c of this.cases.values()) {
+        const avant = c.liens || []; c.liens = this._liens(c); c.f = {}; for (const id of c.liens) for (const e of ['prod', 'deg', 'vit', 'cad', 'or', 'pv', 'lent']) if (BYK.VOISINS[id][e]) c.f[e] = (c.f[e] || 1) * BYK.VOISINS[id][e];
+        for (const id of c.liens) if (!this.carnet[id]) { this.carnet[id] = 1; if (!this.v1) { const v = Math.max(40, Math.round(this.revenu * 25)); this.gagner(v, false); this.emit('voisinage', { id, x: c.x, z: c.z, v }); } } else if (!avant.includes(id) && avant !== c.liens) this.emit('lien', { x: c.x, z: c.z });
+      }
+    }
+    // Poser k ici créerait-il un voisinage ? (cases dorées pendant la pose)
+    lierait(k, x, z) {
+      const c = this.case(x, z); if (!c || c.o || !I[k] || I[k].sur !== 'sol') return false; const autour = D4.map(([a, b]) => this.case(x + a, z + b)).filter((v) => v && v.o), avant = autour.map((v) => this._liens(v).length); c.o = k;
+      const oui = this._liens(c).length > 0 || autour.some((v, i) => this._liens(v).length > avant[i]); c.o = null; for (const v of autour) this._liens(v); return oui;
+    }
+
+    // ---------- Tours abandonnées et biomes ----------
+    _semerRuines() {
+      const a0 = rnd(0, 6.28), pris = new Set();
+      BYK.RUINES.forEach(([d, biome, niv, garde], i) => {
+        for (let e = 0; e < 90; e++) { const a = a0 + i * 2.4 + rnd(-0.2, 0.2) + (e > 25 ? rnd(-3.14, 3.14) : 0), r = d + (e > 50 ? rnd(-1, 2) : 0), x = Math.round(Math.sin(a) * r), z = Math.round(Math.cos(a) * r), k = key(x, z);
+          if (Math.max(Math.abs(x), Math.abs(z)) > C.rayonMax || pris.has(k) || this.cases.has(k) || Math.abs(x) + Math.abs(z) < 5) continue; pris.add(k); this.ruines.push({ x, z, biome, niv, garde, etat: 0 }); return; }
+        if (biome) this.trouves[biome] = 1; // plus une place libre : le biome est offert à la vente
+      });
+    }
+    ruine(x, z) { return this.ruines.find((r) => r.x === x && r.z === z && r.etat < 3); }
+    accessible(r) { return D4.some(([a, b]) => { const c = this.case(r.x + a, r.z + b); return c && c.o !== 'ruine'; }); }
+    _reperer() { for (const r of this.ruines) if (!r.etat) for (const c of this.cases.values()) if (Math.abs(c.x - r.x) + Math.abs(c.z - r.z) <= 3) { r.etat = 1; this.emit('reperee', { x: r.x, z: r.z, biome: r.biome }); break; } }
+    envahir(x, z) {
+      const r = this.ruine(x, z); if (!r || r.etat !== 1 || !this.accessible(r) || !this.soldats.length || this.siege) return false;
+      r.etat = 2; this._poserCase(x, z, r.biome ? BYK.BIOMES[r.biome].sol : 'grass'); const c = this.case(x, z); c.o = 'ruine'; c.n = 1; this.siege = c; this.recalculer();
+      for (let i = 0; i < r.garde; i++) this._naitre(c, r.niv, { garde: true, or: 2.5 }); this.emit('siege', { x, z, n: r.garde }); return true;
+    }
+    _prise() { // tous les gardiens sont tombés : la tour est à nous
+      const c = this.siege, r = this.ruine(c.x, c.z); this.siege = null; r.etat = 3; c.o = 'tower'; c.n = 1; c.cd = 1; this.stats.prises++; let v = 0;
+      if (r.biome) this.trouves[r.biome] = 1; else { v = Math.max(150, Math.round(this.revenu * 60)); this.gagner(v, false); }
+      this._recruter(c); this.recalculer(); this.emit('prise', { x: c.x, z: c.z, biome: r.biome, v });
+    }
+    prixBiome() { return BYK.PRIX_BIOME[Math.min(3, Object.keys(this.biomes).length)]; }
+    acheterBiome(b) {
+      const p = this.prixBiome(); if (!this.trouves[b] || this.biomes[b] || this.coins < p) return false; this.coins -= p; this.biomes[b] = 1;
+      this.inv[BYK.BIOMES[b].sol] = (this.inv[BYK.BIOMES[b].sol] || 0) + 5; this.emit('biome', { b }); return true;
     }
     // Case valide pour cet objet ?
     peutPoser(k, x, z) {
       const c = this.case(x, z), it = I[k];
       if (Math.max(Math.abs(x), Math.abs(z)) > C.rayonMax) return false;
+      if (this.ruine(x, z) || (k === 'nest' && Math.abs(x) + Math.abs(z) < 2)) return false; // pas de nid collé au château
       if (it.sur === 'vide' && c) return c.t !== 'castle' && c.t !== k && !c.o; // herbe et chemin se remplacent si la case est nue
       if (it.sur === 'vide') return D4.some(([dx, dz]) => this.case(x + dx, z + dz));
-      return !!c && c.t === it.sur && !c.o;
+      return !!c && !c.o && (it.sur === 'sol' ? sol(c.t) : c.t === it.sur);
     }
     casesValides(k) {
       const out = [], R = C.rayonMax;
@@ -173,10 +305,10 @@ BYK.QUETES = [
       if (avant) { this.inv[avant.t] = (this.inv[avant.t] || 0) + 1; avant.t = k; avant.prod = rnd(4, 14); } // l'ancienne tuile revient dans l'inventaire
       else if (I[k].sur === 'vide') this._poserCase(x, z, k);
       else { const c = this.case(x, z); c.o = k; c.n = 1; c.cd = 1; if (k === 'tower') this._recruter(c); this.sol = this.sol.filter((s) => !(Math.round(s.x) === x && Math.round(s.z) === z && s.res === 0 && Math.hypot(s.x - x, s.z - z) < 0.22)); }
-      this.recalculer(); this.emit('pose', { k, x, z }); return true;
+      if (!gratuit) this.stats.poses++; this.recalculer(); this.emit('pose', { k, x, z }); return true;
     }
     // Retire l'objet, ou la tuile si elle est nue. mode 'vendre' rend 50 %, 'ranger' remet dans l'inventaire.
-    peutRetirer(x, z) { const c = this.case(x, z); return !!c && c.t !== 'castle'; }
+    peutRetirer(x, z) { const c = this.case(x, z); return !!c && c.t !== 'castle' && c.o !== 'ruine'; }
     retirer(x, z, mode) {
       const c = this.case(x, z); if (!this.peutRetirer(x, z)) return false;
       const k = c.o || c.t; const n = c.n;
@@ -194,15 +326,15 @@ BYK.QUETES = [
 
     // ---------- Économie ----------
     prix(k) { return Math.round(I[k].prix * Math.pow(I[k].x, this.achats[k] || 0)); }
-    valeur(k, n = 1) { let v = I[k].prix * Math.pow(I[k].x, Math.max(0, (this.achats[k] || 0) - 1)); if (k === 'tower') for (let i = 1; i < n; i++) v += BYK.TOURS[i].cout.coins; return Math.floor(v / 2); }
-    debloque(k) { return this.nbTuiles >= (I[k].need || 0); }
+    valeur(k, n = 1) { let v = I[k].prix * Math.pow(I[k].x, Math.max(0, (this.achats[k] || 0) - 1)); const N = k === 'tower' ? BYK.TOURS : k === 'nest' ? BYK.NIDS : null; if (N) for (let i = 1; i < n; i++) v += N[i].cout.coins; return Math.floor(v / 2); }
+    debloque(k) { return I[k].bio ? !!this.biomes[I[k].bio] : this.nbTuiles >= (I[k].need || 0); }
     prixLot(k, n) { let t = 0; for (let i = 0; i < n; i++) t += Math.round(I[k].prix * Math.pow(I[k].x, (this.achats[k] || 0) + i)); return t; }
     acheter(k, n = 1) {
       const p = this.prixLot(k, n); if (!this.debloque(k) || this.coins < p) return false;
       this.coins -= p; this.achats[k] = (this.achats[k] || 0) + n; this.inv[k] = (this.inv[k] || 0) + n; this.emit('achat', { k }); return true;
     }
     gagner(v, compte = true) { this.coins += v; this.stats.gagne += v; if (compte) this._gain += v; }
-    prixVente(k) { return C.prix[k] * BYK.CHATEAU[this.chateau - 1].prix; }
+    prixVente(k) { return C.prix[k] * BYK.CHATEAU[this.chateau - 1].prix * (1 + 0.1 * this.amel.caravane); }
     vendre(k) { const n = this.res[k]; if (n <= 0) return 0; const v = Math.floor(n * this.prixVente(k)); this.res[k] = 0; this.coins += v; this.stats.gagne += v; this.stats.ventes++; this.emit('marche', { k, v }); return v; }
     crediter(k, n, x, z) {
       this.stats.ramasses++;
@@ -211,17 +343,28 @@ BYK.QUETES = [
       if (p > 0) this.emit('gain', { k, n: p, x, z });
       if (n > p) { const v = Math.max(1, Math.floor((n - p) * this.prixVente(k))); this.coins += v; this.stats.gagne += v; this.emit('gain', { k: 'coin', n: v, x, z, plein: k }); }
     }
-    coutOk(c) { return c && (c.coins || 0) <= this.coins && (c.wood || 0) <= this.res.wood && (c.iron || 0) <= this.res.iron; }
-    _payer(c) { this.coins -= c.coins || 0; this.res.wood -= c.wood || 0; this.res.iron -= c.iron || 0; }
+    coutOk(c) { return !!c && Object.keys(c).every((k) => c[k] <= (k === 'coins' ? this.coins : this.res[k])); }
+    _payer(c) { for (const k in c) if (k === 'coins') this.coins -= c[k]; else this.res[k] -= c[k]; this.stats.ameliorations++; }
     ameliorerTour(x, z) {
       const c = this.case(x, z); if (!c || c.o !== 'tower' || c.n >= 3) return false; const cout = BYK.TOURS[c.n].cout; if (!this.coutOk(cout)) return false;
       this._payer(cout); c.n++; this._recruter(c); this.recalculer(); this.emit('niveau', { x, z, n: c.n }); return true;
     }
+    ameliorerNid(x, z) { const c = this.case(x, z), N = c && c.o === 'nest' && BYK.NIDS[c.n]; if (!N || !this.coutOk(N.cout)) return false; this._payer(N.cout); c.n++; this.recalculer(); this.emit('niveau', { x, z, n: c.n }); return true; }
     ameliorerChateau() { if (this.chateau >= 3) return false; const cout = BYK.CHATEAU[this.chateau].cout; if (!this.coutOk(cout)) return false; this._payer(cout); this.chateau++; this.recalculer(); this.emit('niveau', { x: 0, z: 0, n: this.chateau }); return true; }
-    coutAmel(k) { const a = BYK.AMELIOS[k], f = Math.pow(1.45, this.amel[k]); return this.amel[k] >= a.max ? null : { coins: Math.round(60 * Math.pow(1.7, this.amel[k])), wood: Math.min(420, Math.round(a.cout.wood * f)), iron: Math.min(420, Math.round(a.cout.iron * f)) }; }
-    ameliorer(k) { const c = this.coutAmel(k); if (!this.coutOk(c)) return false; this._payer(c); this.amel[k]++; this.emit('amel', { k }); return true; }
+    coutAmel(k) { const a = BYK.AMELIOS[k], f = Math.pow(1.45, this.amel[k]); return this.amel[k] >= a.max ? null : { coins: Math.round((a.bio ? 900 : 60) * Math.pow(1.7, this.amel[k])), ...Object.fromEntries(Object.entries(a.cout).map(([r, n]) => [r, Math.min(420, Math.round(n * f))])) }; }
+    ameliorer(k) { const c = this.coutAmel(k); if (!this.coutOk(c) || (BYK.AMELIOS[k].bio && !this.biomes[BYK.AMELIOS[k].bio])) return false; this._payer(c); this.amel[k]++; this.emit('amel', { k }); return true; }
     queteCourante() { const q = BYK.QUETES[this.quete]; return q ? { txt: q.txt, but: q.but, val: Math.min(q.but, q.val(this)), or: q.or } : null; }
     reclamerQuete() { const q = this.queteCourante(); if (!q || q.val < q.but) return false; this.gagner(q.or, false); this.quete++; this.emit('quete', { or: q.or }); return true; }
+    // Missions du jour et de la semaine. L'horloge reculée ne donne pas de nouvelles missions.
+    missions() {
+      const tirer = (n, i) => BYK.MISSIONS.filter((m) => !m[4] || this.nids.length).map((m) => [Math.random(), m]).sort((a, b) => a[0] - b[0]).slice(0, n).map(([, m]) => ({ k: m[0], but: m[i], base: this.stats[m[0]], or: i === 2 ? Math.max(80, Math.round(this.revenu * 90)) : Math.max(900, Math.round(this.revenu * 900)) }));
+      if (!this.jour || JOUR() > this.jour.n) this.jour = { n: JOUR(), l: tirer(3, 2) }; if (!this.semaine || SEM() > this.semaine.n) this.semaine = { n: SEM(), l: tirer(3, 3) };
+    }
+    avance(m) { return Math.max(0, Math.min(m.but, this.stats[m.k] - m.base)); }
+    reclamerMission(m) { if (m.pris || this.avance(m) < m.but) return false; m.pris = 1; this.gagner(m.or, false); this.emit('quete', { or: m.or }); return true; }
+    coffre() { return Math.max(60, Math.round(this.revenu * 120)); }
+    ouvrirCoffre() { if (this.jour.coffre) return false; this.jour.coffre = 1; const v = this.coffre(); this.gagner(v, false); this.emit('quete', { or: v }); return true; }
+    pretes() { const f = (l) => l.filter((m) => !m.pris && this.avance(m) >= m.but).length, q = this.queteCourante(); return { aventure: q && q.val >= q.but && this.quete >= BYK.TUTO ? 1 : 0, jour: this.quete < BYK.TUTO ? 0 : f(this.jour.l) + (this.jour.coffre ? 0 : 1), semaine: this.quete < BYK.TUTO ? 0 : f(this.semaine.l) }; }
 
     // ---------- Périodes ----------
     get periode() {
@@ -237,7 +380,7 @@ BYK.QUETES = [
       deja.forEach((s) => (s.pv = this._pvSoldat(c)));
       for (let i = deja.length; i < max; i++) this.soldats.push({ id: this.id++, c, i, x: c.x, z: c.z, a: 0, etat: 'dedans', att: 0.4 + i * 0.7, pv: this._pvSoldat(c), sac: [], but: null, route: null, voie: rnd(-0.2, 0.2), cd: 0, an: 'idle' });
     }
-    _pvSoldat(c) { return BYK.TOURS[c.n - 1].pv * (1 + 0.1 * this.amel.epee); }
+    _pvSoldat(c) { return BYK.TOURS[c.n - 1].pv * (1 + 0.1 * this.amel.epee) * (1 + 0.12 * this.amel.potion) * ((c.f && c.f.pv) || 1); }
     _lacher(s) { if (s.but && s.but.res === s.id) s.but.res = 0; s.but = null; s.route = null; }
     // Route case par case ; les points contournent l'objet posé au centre
     route(a, b, voie) {
@@ -267,7 +410,7 @@ BYK.QUETES = [
     // En marchant, le soldat ramasse tout ce qu'il frôle
     _glaner(s, cap, r) { for (const v of this.sol) { if (s.sac.length >= cap) return; if (!v.pris && (!v.res || v.res === s.id) && v !== s.but && Math.abs(v.x - s.x) < r && Math.abs(v.z - s.z) < r) { v.pris = true; s.sac.push({ k: v.k, n: v.n }); this.emit('ramasse', { k: v.k, x: v.x, z: v.z }); } } }
     _soldat(s, dt, P) {
-      const T = BYK.TOURS[s.c.n - 1], vit = T.vitesse * (1 + 0.08 * this.amel.bottes) * P.vit, cap = 2 + s.c.n + this.amel.sac;
+      const T = BYK.TOURS[s.c.n - 1], vit = T.vitesse * (1 + 0.08 * this.amel.bottes) * P.vit * (s.c.f.vit || 1), cap = 2 + s.c.n + this.amel.sac;
       s.cd -= dt * P.vit; s.an = 'idle';
       if (s.etat === 'dedans') {
         const repos = s.i >= Math.ceil(T.soldats * P.soldats); s.att -= dt; if (s.att > 0 || repos) return;
@@ -279,7 +422,7 @@ BYK.QUETES = [
         if (s.pense <= 0) {
           s.pense = 0.3; let best = null, bd = 1e9;
           if (s.sac.length < cap) {
-            for (const e of this.ennemis) { if (e.mort) continue; const d0 = dist(e, s.c); if (d0 > T.rayon) continue; const d = dist(e, s) + (e.assaillants || 0) * 1.2 - 0.6; if (d < bd) { bd = d; best = e; s.vise = 'ennemi'; } }
+            for (const e of this.ennemis) { if (e.mort || (!e.garde && dist(e, s.c) > T.rayon)) continue; const d = dist(e, s) - (e.garde ? 4 : 0) + (e.assaillants || 0) * 1.2 - 0.6; if (d < bd) { bd = d; best = e; s.vise = 'ennemi'; } }
             for (const o of this.sol) { if (o.res) continue; const d = dist(o, s) + (dist(o, s.c) > T.rayon ? 3 : 0); // hors du rayon : ramassé aussi, mais en dernier
               if (d < bd) { bd = d; best = o; s.vise = 'objet'; } }
           }
@@ -303,33 +446,36 @@ BYK.QUETES = [
         s.an = 'walk'; this._glaner(s, cap, 0.3); if (this._marcher(s, vit * dt)) { for (const b of s.sac) this.crediter(b.k, b.n, s.c.x, s.c.z); s.sac = []; s.etat = 'libre'; s.pense = 0; this.emit('depot', { x: s.c.x, z: s.c.z }); } return;
       }
       if (s.etat === 'ennemi') {
-        const e = s.but; if (!e || e.mort || dist(e, s.c) > T.rayon + 0.8) { if (e) e.assaillants = Math.max(0, (e.assaillants || 1) - 1); s.but = null; s.route = null; s.etat = 'libre'; s.pense = 0; return; }
+        const e = s.but; if (!e || e.mort || (!e.garde && dist(e, s.c) > T.rayon + 0.8)) { if (e) e.assaillants = Math.max(0, (e.assaillants || 1) - 1); s.but = null; s.route = null; s.etat = 'libre'; s.pense = 0; return; }
         const d = dist(e, s);
         if (d > 0.24) { s.suivi = (s.suivi || 0) - dt; if (d < 0.8) s.route = [{ x: e.x, z: e.z }]; else if (s.suivi <= 0 || !s.route || !s.route.length) { s.suivi = 0.5; s.route = this.route(s, e, s.voie); } this._marcher(s, vit * 1.15 * dt); s.an = 'walk'; }
-        else { s.a = Math.atan2(e.x - s.x, e.z - s.z); s.an = 'attack'; if (!e.cible || e.cible.etat === 'ko') e.cible = s; if (s.cd <= 0) { s.cd = 0.75; s.frappe = this.temps; this._blesser(e, T.degats * (1 + 0.15 * this.amel.epee), 'soldat'); } }
+        else { s.a = Math.atan2(e.x - s.x, e.z - s.z); s.an = 'attack'; if (!e.cible || e.cible.etat === 'ko') e.cible = s; if (s.cd <= 0) { s.cd = 0.75; s.frappe = this.temps; this._blesser(e, T.degats * (1 + 0.15 * this.amel.epee) * (s.c.f.deg || 1), 'soldat'); } }
         return;
       }
     }
 
     // ---------- Monstres ----------
-    // Vague appelée par le joueur : plus de monstres d'un coup, butin majoré
-    tailleVague() { return Math.min(26, 5 + Math.floor(this.appat / 9)); }
-    appeler() { if (this.cdAppel > 0 || !this.portes.length) return false; this._file = this.tailleVague(); this._tFile = 0; this.cdAppel = C.delaiAppel; this.stats.vagues++; this.emit('appel', { n: this._file }); return true; }
-    _monstre(P, vague) {
-      if (!this.portes.length || this.ennemis.length >= C.maxEnnemis) return;
-      const p = this.portes[Math.floor(Math.random() * this.portes.length)], A = this.appat;
-      const dispo = Object.entries(BYK.ENNEMIS).filter(([, e]) => A >= e.t); const poids = { minion: 10, rogue: 5, warrior: 3, mage: 2 };
-      let r = Math.random() * dispo.reduce((s, [k]) => s + poids[k], 0), k = 'minion'; for (const [n] of dispo) { r -= poids[n]; if (r <= 0) { k = n; break; } }
-      const b = BYK.ENNEMIS[k], pv = b.pv * (1 + A / 55);
-      this.ennemis.push({ id: this.id++, k, x: p.x, z: p.z, c: p, vers: p.suiv, pv, pvMax: pv, vit: b.vit * rnd(0.9, 1.12), or: b.or * (vague ? C.butinAppel : 1), coup: b.coup * (1 + A / 90), a: Math.atan2(p.suiv.x - p.x, p.suiv.z - p.z), voie: rnd(-0.17, 0.17), ne: this.temps, cd: 0, an: 'walk', lent: 0 });
-      this.emit('porte', { x: p.x, z: p.z });
+    // Vague appelée par le joueur : quelques monstres de plus par nid, butin majoré
+    tailleVague() { return Math.min(14, this.nids.reduce((t, n) => t + 2 + n.n, 0)); }
+    appeler() { if (this.cdAppel > 0 || !this.nids.length) return false; this._file = this.tailleVague(); this._tFile = 0; this.cdAppel = C.delaiAppel; this.stats.vagues++; this.emit('appel', { n: this._file }); return true; }
+    // Fait naître un monstre sur une case (nid ou tour abandonnée)
+    _naitre(c, niv, o = {}) {
+      if (this.ennemis.length >= C.maxEnnemis) return; const N = BYK.NIDS[niv - 1], dispo = Object.entries(BYK.ENNEMIS).filter(([, e]) => niv >= e.n);
+      let r = Math.random() * dispo.reduce((s, [, e]) => s + e.p, 0), k = 'minion'; for (const [n, e] of dispo) { r -= e.p; if (r <= 0) { k = n; break; } }
+      const b = BYK.ENNEMIS[k], pv = b.pv * N.f, a = rnd(0, 6.28); // relié au château : il attaque et porte plus de butin
+      this.ennemis.push({ id: this.id++, k, x: c.x + Math.sin(a) * 0.2, z: c.z + Math.cos(a) * 0.2, c, nid: c, niv, garde: !!o.garde, camp: !c.suiv || !!o.garde, vers: c.suiv, pv, pvMax: pv, vit: b.vit * rnd(0.9, 1.12), or: b.or * N.or * (o.or || 1) * (c.f.or || 1) * (c.suiv && !o.garde ? 1.5 : 1), gros: b.or > 8, coup: b.coup * Math.pow(1.35, niv - 1), a, voie: rnd(-0.17, 0.17), ne: this.temps, cd: 0, an: 'walk', lent: 0 });
+      this.vus[k] = this.vus[k] || 0; this.emit('porte', { x: c.x, z: c.z });
+    }
+    _nid(c, dt, P) { // chaque nid compte ses monstres : jamais de foule
+      c.cd -= dt * P.monstres * P.vit; if (c.cd > 0) return; const N = BYK.NIDS[c.n - 1]; c.cd = N.delai * rnd(0.8, 1.2); let n = 0; for (const e of this.ennemis) if (e.nid === c && !e.mort) n++; if (n < N.max) this._naitre(c, c.n);
     }
     _blesser(e, d, par) {
       if (e.mort) return; e.pv -= d; e.touche = this.temps; this.emit('touche', { x: e.x, z: e.z, d, par });
       if (e.pv <= 0) {
-        e.mort = this.temps; this.stats.tues++; const gain = Math.max(1, Math.round(e.or * (1 + this.appat / 110) * (1 + 0.1 * this.amel.butin) * BYK.PERIODES[this.periode].gain));
-        this.emit('mort', { x: e.x, z: e.z, k: e.k }); const n = e.or > 8 ? 3 : e.or > 3 ? 2 : 1;
+        e.mort = this.temps; this.stats.tues++; this.vus[e.k] = (this.vus[e.k] || 0) + 1; const gain = Math.max(1, Math.round(e.or * (1 + 0.1 * this.amel.butin) * BYK.PERIODES[this.periode].gain));
+        this.emit('mort', { x: e.x, z: e.z, k: e.k }); const n = e.gros ? 2 : 1;
         for (let i = 0; i < n; i++) { const g = i ? Math.floor(gain / n) : gain - Math.floor(gain / n) * (n - 1); if (g > 0) this._deposer('coin', g, e.x + rnd(-0.16, 0.16), e.z + rnd(-0.16, 0.16)); }
+        if (e.garde && this.siege && !this.ennemis.some((q) => q.garde && !q.mort)) this._prise();
       }
     }
     _zone(x, z, r, d, par) { for (const e of this.ennemis) if (!e.mort && Math.hypot(e.x - x, e.z - z) <= r) this._blesser(e, d, par); }
@@ -339,11 +485,19 @@ BYK.QUETES = [
         e.an = 'attack'; e.a = Math.atan2(s.x - e.x, s.z - e.z);
         if (e.cd <= 0) { e.cd = 1.1; e.frappe = this.temps; s.pv -= e.coup; if (s.pv <= 0) this._ko(s); } return;
       }
-      e.cible = null; e.an = 'walk'; const n = e.vers;
+      e.cible = null; e.an = 'walk'; const froid = (e.lent > 0 ? 0.45 : 1) * (e.nid.f.lent || 1) * (1 - 0.06 * this.amel.givre);
+      if (e.camp) { // sans chemin, il traîne autour de son nid
+        const c = e.nid; if (this.case(c.x, c.z) !== c || (c.o !== 'nest' && c.o !== 'ruine')) { e.mort = this.temps; e.fui = true; return; }
+        if (c.suiv && !e.garde) { e.camp = false; e.c = c; e.vers = c.suiv; } else {
+          e.pause = (e.pause || 0) - dt; if (e.pause > 0) { e.an = 'idle'; return; } if (e.tx === undefined) { const a = rnd(0, 6.28), r = rnd(0.12, 0.38); e.tx = c.x + Math.sin(a) * r; e.tz = c.z + Math.cos(a) * r; }
+          const dx = e.tx - e.x, dz = e.tz - e.z, d = Math.hypot(dx, dz), p = e.vit * 0.5 * froid * dt; if (d <= p) { e.tx = undefined; e.pause = rnd(0.5, 2.2); } else { e.x += (dx / d) * p; e.z += (dz / d) * p; e.a = Math.atan2(dx, dz); } return;
+        }
+      }
+      const n = e.vers;
       if (!n || this.case(n.x, n.z) !== n || n.d < 0) { // le chemin a changé : rejoindre la case reliée la plus proche du château, sinon partir
         const x = Math.round(e.x), z = Math.round(e.z), ici = this.case(x, z), v = ici && ici.suiv ? ici.suiv : D4.map(([a, b]) => this.case(x + a, z + b)).filter((c) => c && c.d >= 0).sort((a, b) => a.d - b.d)[0]; if (v) { e.vers = v; if (ici) e.c = ici; } else { e.mort = this.temps; e.fui = true; } return; }
       let px = n.x, pz = n.z; const dx0 = n.x - e.c.x, dz0 = n.z - e.c.z; px += -dz0 * e.voie; pz += dx0 * e.voie; if (n.t === 'castle') { px -= dx0 * 0.45; pz -= dz0 * 0.45; }
-      const dx = px - e.x, dz = pz - e.z, d = Math.hypot(dx, dz), pas = e.vit * P.vit * (e.lent > 0 ? 0.45 : 1) * dt;
+      const dx = px - e.x, dz = pz - e.z, d = Math.hypot(dx, dz), pas = e.vit * P.vit * froid * dt;
       if (d <= pas) {
         e.x = px; e.z = pz;
         if (n.t === 'castle') { this._voler(e); return; }
@@ -352,7 +506,7 @@ BYK.QUETES = [
     }
     _ko(s) { this.emit('ko', { x: s.x, z: s.z }); for (const b of s.sac) this._deposer(b.k, b.n, s.x + rnd(-0.1, 0.1), s.z + rnd(-0.1, 0.1)); s.sac = []; if (s.but && s.but.assaillants) s.but.assaillants--; this._lacher(s); s.etat = 'dedans'; s.att = 7; }
     _voler(e) {
-      e.mort = this.temps; e.fui = true; const veut = Math.ceil(3 + this.appat / 12); const k = Object.keys(this.res).reduce((a, b) => (this.res[b] > this.res[a] ? b : a));
+      e.mort = this.temps; e.fui = true; const veut = 1 + e.niv; const k = Object.keys(this.res).reduce((a, b) => (this.res[b] > this.res[a] ? b : a));
       if (this.res[k] > 0) { const n = Math.min(this.res[k], veut); this.res[k] -= n; this.stats.voles += n; this.emit('vol', { k, n, x: e.x, z: e.z }); }
       else { const n = Math.min(Math.floor(this.coins), Math.ceil(this.coins * 0.01 + 1)); this.coins -= n; this.emit('vol', { k: 'coin', n, x: e.x, z: e.z }); }
     }
@@ -364,15 +518,15 @@ BYK.QUETES = [
       if (!plein || k === 'coin') this.sol.push({ id: this.id++, k, n, x, z, ne: this.temps, res: 0 });
     }
     _produire(c, dt, P) {
-      if (c.t !== 'grass' || c.o === 'tower') return; c.prod -= dt * P.res * P.vit; if (c.prod > 0) return;
+      if (!sol(c.t) || (c.o && !I[c.o]) || c.o === 'tower' || c.o === 'nest') return; c.prod -= dt * P.res * P.vit; if (c.prod > 0) return;
       const it = c.o && I[c.o].prod; const taux = it ? it[1] : c.o ? 0.012 : 0.03; c.prod = rnd(0.7, 1.3) / taux;
       let n = 0; for (const s of this.sol) if (Math.round(s.x) === c.x && Math.round(s.z) === c.z && s.k !== 'coin') n++; if (n >= 2) return;
-      const r = Math.random(), k = it ? it[0] : r < 0.5 ? 'food' : r < 0.78 ? 'wood' : 'iron', a = rnd(0, 6.28), d = c.o ? 0.4 : rnd(0.1, 0.36);
+      const r = Math.random(), bio = I[c.t].bio, k = it ? it[0] : bio && Math.random() < 0.4 ? BYK.BIOMES[bio].res : r < 0.5 ? 'food' : r < 0.78 ? 'wood' : 'iron', a = rnd(0, 6.28), d = c.o ? 0.4 : rnd(0.1, 0.36);
       const x = Math.max(-0.42, Math.min(0.42, Math.sin(a) * d * 1.1)), z = Math.max(-0.42, Math.min(0.42, Math.cos(a) * d * 1.1));
-      this._deposer(k, Math.round((it ? it[2] : 1) * P.gain), c.x + x, c.z + z); this.emit('pousse', { k, x: c.x + x, z: c.z + z });
+      this._deposer(k, Math.max(1, Math.floor((it ? it[2] : 1) * P.gain * (c.f.prod || 1) * (1 + 0.1 * this.amel.the) + Math.random())), c.x + x, c.z + z); this.emit('pousse', { k, x: c.x + x, z: c.z + z });
     }
     _arme(c, dt, P) {
-      c.cd -= dt * P.vit; const f = 1 + 0.15 * this.amel.epee + this.appat / 200;
+      c.cd -= dt * P.vit * (c.f.cad || 1); const f = (1 + 0.15 * this.amel.epee) * (1 + 0.6 * (this.niveauNid - 1));
       if (c.o === 'spikes') { if (c.cd <= 0) { let n = 0; for (const e of this.ennemis) if (!e.mort && Math.abs(e.x - c.x) < 0.45 && Math.abs(e.z - c.z) < 0.45) { n++; e.lent = 1; this._blesser(e, 7 * f, 'piques'); } if (n) { c.cd = 1.5; c.tir = this.temps; this.emit('piques', { x: c.x, z: c.z }); } } return; }
       if (c.o === 'mine') { if (c.cd <= 0 && this.ennemis.some((e) => !e.mort && Math.hypot(e.x - c.x, e.z - c.z) < 0.24)) { c.cd = 9; c.tir = this.temps; this.emit('explosion', { x: c.x, z: c.z, r: 0.75 }); this._zone(c.x, c.z, 0.75, 42 * f, 'mine'); } return; }
       const W = BYK.ARMES[c.o]; if (!W) return; let b = null, bd = -1;
@@ -385,15 +539,16 @@ BYK.QUETES = [
     tick(dt) {
       dt = Math.min(dt, 0.1); const avant = this.periode; this.temps += dt; const per = this.periode; if (per !== avant || per !== this._per) { if (this._per) this.emit('periode', { p: per }); this._per = per; }
       const P = BYK.PERIODES[per];
-      this._tSpawn -= dt * (0.12 + 0.019 * Math.pow(this.appat, 0.87)) * P.monstres * P.vit; if (this._tSpawn <= 0) { this._tSpawn = rnd(0.6, 1.4); this._monstre(P); }
-      this.cdAppel = Math.max(0, this.cdAppel - dt); if (this._file > 0 && (this._tFile -= dt) <= 0) { this._tFile = 0.22; this._file--; this._monstre(P, true); }
-      for (const c of this.cases.values()) { if (c.t === 'grass') this._produire(c, dt, P); if (c.o && I[c.o].cat === 'armes') this._arme(c, dt, P); }
+      this.niveauNid = 1; for (const n of this.nids) { this.niveauNid = Math.max(this.niveauNid, n.n); this._nid(n, dt, P); }
+      this.cdAppel = Math.max(0, this.cdAppel - dt); if (this._file > 0 && (this._tFile -= dt) <= 0) { this._tFile = 0.3; this._file--; const n = this.nids[this._file % Math.max(1, this.nids.length)]; if (n) this._naitre(n, n.n, { or: C.butinAppel }); }
+      for (const c of this.cases.values()) { if (c.o && BYK.ARME(c.o)) this._arme(c, dt, P); else this._produire(c, dt, P); }
+      if (this.quete < BYK.TUTO) { const q = this.queteCourante(); if (q.val >= q.but && (this._tTuto = (this._tTuto || 0) + dt) > 0.8) { this._tTuto = 0; this.reclamerQuete(); this.emit('etape', { or: q.or, n: this.quete }); } }
       for (const e of this.ennemis) if (!e.mort) this._ennemi(e, dt, P);
       for (const s of this.soldats) this._soldat(s, dt, P);
       for (const t of this.tirs) { t.t += dt; if (t.t >= t.duree) { t.fini = true; if (t.zone) { this.emit('explosion', { x: t.x, z: t.z, r: t.zone }); this._zone(t.x, t.z, t.zone, t.d, t.k); } else if (t.cible && !t.cible.mort) this._blesser(t.cible, t.d, t.k); } else if (!t.zone && t.cible) { t.x = t.cible.x; t.z = t.cible.z; } }
       if (this.tirs.length) this.tirs = this.tirs.filter((t) => !t.fini);
       this.ennemis = this.ennemis.filter((e) => !e.mort || this.temps - e.mort < 0.9); this.sol = this.sol.filter((o) => !o.pris);
-      this._tGain += dt; if (this._tGain >= 10) { const r = this._gain / this._tGain; this.revenu = this.revenu ? this.revenu * 0.9 + r * 0.1 : r; this._gain = 0; this._tGain = 0; }
+      this._tGain += dt; if (this._tGain >= 10) { const r = this._gain / this._tGain; this.revenu = this.revenu ? this.revenu * 0.9 + r * 0.1 : r; this._gain = 0; this.rythme = this.rythme * 0.9 + ((this.stats.tues - this._tuesAvant) / this._tGain) * 0.1; this._tuesAvant = this.stats.tues; this._tGain = 0; this.missions(); }
     }
   }
   BYK.Sim = Sim;
@@ -401,7 +556,7 @@ BYK.QUETES = [
 
 }
 };
-gdjs.RoyaumeCode.userFunc0x94cbd0 = function GDJSInlineCode(runtimeScene) {
+gdjs.RoyaumeCode.userFunc0x915160 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // Généré par tools/injecter.mjs à partir de src/ : ne pas modifier ici.
 if (!globalThis.BYK.lot1) { globalThis.BYK.lot1 = true;
@@ -418,8 +573,15 @@ if (!globalThis.BYK.lot1) { globalThis.BYK.lot1 = true;
     wheat: [['wheat', 0, 0, 0.78, 0]],
     pumpkin: [['pumpkin', -0.2, -0.12, 0.27, 0], ['pumpkin', 0.18, -0.18, 0.22, 2], ['pumpkin', 0.06, 0.18, 0.31, 4]],
     rocks: [['pebble', -0.12, -0.1, 0.95, 0], ['pebble', 0.2, 0.04, 0.7, 2], ['pebble', -0.1, 0.24, 0.5, 4]], crystal: [['crystal', 0, 0, 0.55, 0]],
+    mill: [['mill', 0, 0, 0.66, 0.8]],
+    maple: [['bigtree', -0.15, -0.12, 0.8, 0, 'feu'], ['maple', 0.2, 0.14, 0.52, 2]], champis: [['champis', -0.18, -0.12, 0.26, 0], ['champi', 0.2, 0, 0.24, 1], ['champi', -0.05, 0.24, 0.18, 3]],
+    sakura: [['bigtree', -0.15, -0.12, 0.8, 0, 'rose'], ['bigtree', 0.2, 0.08, 0.64, 2, 'rose']], fleurs: [['fleur', -0.22, -0.18, 0.2, 0], ['fleur', 0.18, -0.2, 0.17, 1], ['fleur', 0, 0.04, 0.2, 3], ['fleur', -0.2, 0.22, 0.17, 5], ['fleur', 0.22, 0.2, 0.19, 2]],
+    snowtree: [['snowBigTree', -0.14, -0.14, 0.78, 0], ['snowTree', 0.22, 0.02, 0.62, 2], ['snowTree', -0.08, 0.24, 0.55, 1]], ice: [['ice', 0, 0, 0.62, 0]], snowman: [['snowman', 0, 0, 0.42, 0.8]],
+    cactus: [['cactus', -0.16, -0.1, 0.4, 0], ['cactus2', 0.18, 0.12, 0.28, 1], ['cactus2', -0.08, 0.25, 0.2, 3]], palm: [['palm', -0.12, -0.1, 0.62, 0], ['palm', 0.2, 0.14, 0.46, 2]],
     spikes: [['spikes', 0, 0, 0.42, 0]], mine: [['bomb', 0, 0, 0.2, 0]],
   };
+  const SOLS = { grass: ['tile', 'herbe'], solAutomne: ['tile', 'automne'], solCerisier: ['tile', 'cerisier'], solHiver: ['snowTile', null], solDesert: ['tile', 'desert'] };
+  const RUINE = [['tower2', 0, 0, 0, 0.6]]; // une vieille tour assombrie, entourée d'éboulis
   const TOURS = [['tower1', 0.55], ['tower2', 0.62], ['tower3', 0.66]], CHATEAU = [['castle1', 0.78], ['castle2', 0.84], ['castle3', 0.92]];
   const ARME = { cannon: 0.58, ballista: 0.58, catapult: 0.64 };
   const AMBIANCES = { // ciel haut, ciel bas, soleil, intensité, ciel hémi, sol hémi, intensité, teinte herbe + force, teinte arbres + force
@@ -438,8 +600,8 @@ if (!globalThis.BYK.lot1) { globalThis.BYK.lot1 = true;
       this.root = new THREE.Group(); this.root.rotation.x = PI / 2; this.root.scale.set(100, 100, -100); this.R.getThreeGroup().add(this.root);
       this.cible = { x: 0.45, z: 0.45 }; this.d = 15; this.dVoulu = 15; this.yaw = PI / 4; this.pitch = 0.88; this.t = 0; this.secousse = 0;
       this.geo = modeles; this.lots = new Map(); this.naissances = new Map(); this.version = -1; this.parts = [];
-      this.u = { herbe: { value: col('#7fcf6a') }, herbeF: { value: 0.5 }, arbre: { value: col('#4fae62') }, arbreF: { value: 0.3 } };
-      this.mat = this._matiere(null); this.matHerbe = this._matiere('herbe'); this.matArbre = this._matiere('arbre');
+      this.u = { herbe: { value: col('#7fcf6a') }, herbeF: { value: 0.5 }, arbre: { value: col('#4fae62') }, arbreF: { value: 0.3 }, automne: { value: col('#e0954a') }, automneF: { value: 1 }, cerisier: { value: col('#f3a9c6') }, cerisierF: { value: 0.9 }, desert: { value: col('#f0cf86') }, desertF: { value: 1 }, rose: { value: col('#ff9fc4') }, roseF: { value: 1 }, feu: { value: col('#e2571c') }, feuF: { value: 1 } };
+      this.mat = this._matiere(null); this.matHerbe = this._matiere('herbe'); this.matArbre = this._matiere('arbre'); this.mats = { herbe: this.matHerbe, automne: this._matiere('automne'), cerisier: this._matiere('cerisier'), desert: this._matiere('desert'), rose: this._matiere('rose'), feu: this._matiere('feu') };
       this._lumieres(); this._ciel(); this._unites(); this._effets(); this.appliquerPeriode('calme', true);
     }
     // Matière partagée : couleurs par sommet, et teinte des verts selon la période
@@ -480,7 +642,7 @@ if (!globalThis.BYK.lot1) { globalThis.BYK.lot1 = true;
       if (l.n >= l.cap) { const n = l.n; this._grandir(l, l.cap * 2); l.n = n; }
       const c = Math.cos(ry), s = Math.sin(ry), a = l.mesh.instanceMatrix.array, o = l.n * 16;
       a[o] = c * sx; a[o + 1] = 0; a[o + 2] = -s * sx; a[o + 3] = 0; a[o + 4] = 0; a[o + 5] = sy; a[o + 6] = 0; a[o + 7] = 0; a[o + 8] = s * sz; a[o + 9] = 0; a[o + 10] = c * sz; a[o + 11] = 0; a[o + 12] = x; a[o + 13] = y; a[o + 14] = z; a[o + 15] = 1;
-      if (couleur) l.mesh.setColorAt(l.n, couleur); return l.n++;
+      if (couleur) l.mesh.setColorAt(l.n, couleur); else if (l.mesh.instanceColor) l.mesh.setColorAt(l.n, this.blanc || (this.blanc = col('#fff'))); return l.n++;
     }
     vider(ls) { for (const l of ls) l.n = 0; }
     finir(ls) { for (const l of ls) { l.mesh.count = l.n; l.mesh.visible = l.n > 0; l.mesh.instanceMatrix.needsUpdate = true; if (l.mesh.instanceColor) l.mesh.instanceColor.needsUpdate = true; } }
@@ -549,13 +711,13 @@ if (!globalThis.BYK.lot1) { globalThis.BYK.lot1 = true;
     // ---------- Royaume : reconstruit quand il change ou qu'une pose s'anime ----------
     naitre(x, z) { this.naissances.set(BYK.key(x, z), this.t); }
     _chemin(sim, c) {
-      const v = D4.map(([dx, dz]) => { const q = sim.case(c.x + dx, c.z + dz); return q && (q.t === 'path' || q.t === 'castle'); }), n = v.filter(Boolean).length;
+      const v = D4.map(([dx, dz]) => { const q = sim.case(c.x + dx, c.z + dz); return q && (q.t === 'path' || q.t === 'castle' || q.o === 'nest'); }), n = v.filter(Boolean).length;
       const T = { 1: ['tile-end', [2]], 3: ['tile-split', [0, 1, 2]], 4: ['tile-crossing', [0, 1, 2, 3]] }; let [nom, base] = n === 0 ? ['tile-dirt', []] : n === 2 ? ((v[0] && v[1]) || (v[2] && v[3]) ? ['tile-straight', [2, 3]] : ['tile-corner', [0, 2]]) : T[n];
       for (let r = 0; r < 4; r++) { const a = (r * PI) / 2, ok = base.every((i) => { const [dx, dz] = D4[i], x = Math.round(dx * Math.cos(a) + dz * Math.sin(a)), z = Math.round(-dx * Math.sin(a) + dz * Math.cos(a)); return v[D4.findIndex(([p, q]) => p === x && q === z)]; }); if (ok) return [nom, a]; }
       return [nom, 0];
     }
     _royaume(sim) {
-      if (!this.statiques) this.statiques = new Set(); this.vider(this.statiques); this.clair = this.clair || col('#ffffff'); this.sombre = this.sombre || col('#e9efe4'); this.armes = []; let anime = false;
+      if (!this.statiques) this.statiques = new Set(); this.vider(this.statiques); this.clair = this.clair || col('#ffffff'); this.sombre = this.sombre || col('#e9efe4'); this.pierre = this.pierre || new THREE.Color(0.62, 0.66, 0.78); this.gris = this.gris || col('#8d8a94'); this.armes = []; let anime = false;
       const mets = (nom, mat, ...a) => { const l = this.lot(nom, mat); this.statiques.add(l); this.ajouter(l, ...a); };
       const cache = this.enMain;
       for (const c of sim.cases.values()) {
@@ -563,20 +725,25 @@ if (!globalThis.BYK.lot1) { globalThis.BYK.lot1 = true;
         if (nt !== undefined) { const k = (this.t - nt) / 0.45; if (k >= 1) this.naissances.delete(nk); else { anime = true; e = 1 + Math.sin(k * PI * 1.5) * (1 - k) * 0.45 - (1 - k) * (1 - k); chute = (1 - k) * (1 - k) * 0.5; } }
         const tuileNeuve = !c.o && nt !== undefined, et = tuileNeuve ? Math.max(0.05, e) : 1, yt = -0.2 - (tuileNeuve ? chute * 0.4 : 0);
         if (c.t === 'path') { const [n, a] = this._chemin(sim, c); mets(n, this.matHerbe, c.x, yt, c.z, a, et, 1, et); }
-        else mets('tile', this.matHerbe, c.x, yt, c.z, 0, et, 1, et, (c.x + c.z) & 1 ? this.clair : this.sombre);
+        else if (c.o === 'nest') { mets('gate', this.matHerbe, c.x, 0.004, c.z, 0, 0.8 * Math.max(0.05, e)); mets('tile-dirt', null, c.x, yt, c.z, 0, et, 1, et, this.pierre); }
+        else { const [m, t] = SOLS[c.t] || SOLS.grass; mets(m, t ? this.mats[t] : null, c.x, yt, c.z, 0, et, 1, et, (c.x + c.z) & 1 ? this.clair : this.sombre); }
         if (c.t === 'grass' && !c.o && c.h % 3 === 0) { const a = c.h; mets(c.h % 2 ? 'rocks' : 'pebble', c.h % 2 ? this.matArbre : null, c.x + Math.sin(a) * 0.25, 0, c.z + Math.cos(a) * 0.25, a, (c.h % 2 ? 0.26 : 0.4) * et); }
         if (c.t === 'castle') { const [m, s] = CHATEAU[sim.chateau - 1]; const k = Math.max(0.1, e); mets(m, null, c.x, 0, c.z, 0, s * (2 - k), s * k, s * (2 - k)); }
         if (!c.o || cache === c) continue; const ob = Math.max(0.05, e), y = chute * 0.8;
-        if (c.o === 'tower') { const [m, s] = TOURS[c.n - 1]; mets(m, null, c.x, y, c.z, 0, s * (2 - ob), s * ob, s * (2 - ob)); }
+        if (c.o === 'nest') { for (let i = 0; i < c.n; i++) { const a = 0.6 + i * 1.257; mets('pebble', null, c.x + Math.sin(a) * 0.4, y, c.z + Math.cos(a) * 0.4, a, 0.45 * ob); } } // une pierre par niveau
+        else if (c.o === 'ruine') this._ruine(mets, c.x, c.z);
+        else if (c.o === 'tower') { const [m, s] = TOURS[c.n - 1]; mets(m, null, c.x, y, c.z, 0, s * (2 - ob), s * ob, s * (2 - ob)); }
         else if (ARME[c.o]) this.armes.push(c);
-        else for (const [m, dx, dz, s, r] of PIECES[c.o]) { if (c.o === 'mine') { this.armes.push(c); break; } mets(m, /tree/.test(m) ? this.matArbre : null, c.x + dx, y, c.z + dz, r + (c.h % 4) * (c.o === 'spikes' ? 0 : 1.57), s * (2 - ob) * (0.92 + (c.h % 7) * 0.025), s * ob, s * (2 - ob)); }
+        else for (const [m, dx, dz, s, r, tm] of PIECES[c.o]) { if (c.o === 'mine') { this.armes.push(c); break; } mets(m, tm ? this.mats[tm] : /^(big)?tree/.test(m) ? this.matArbre : null, c.x + dx, y, c.z + dz, r + (c.h % 4) * (c.o === 'spikes' ? 0 : 1.57), s * (2 - ob) * (0.92 + (c.h % 7) * 0.025), s * ob, s * (2 - ob)); }
       }
-      for (const p of sim.portes) { const d = p.suiv; mets('gate', null, p.x - (d.x - p.x) * 0.05, 0.005, p.z - (d.z - p.z) * 0.05, 0, 0.62); }
+      for (const r of sim.ruines) if (r.etat === 1) { const [m, t] = SOLS[r.biome ? BYK.BIOMES[r.biome].sol : 'grass']; mets(m, t ? this.mats[t] : null, r.x, -0.2, r.z, 0, 1, 1, 1, this.gris); this._ruine(mets, r.x, r.z); if (r.biome) { const [q, , , e, , tm] = PIECES[BYK.BIOMES[r.biome].vig][0]; mets(q, tm ? this.mats[tm] : null, r.x + 0.34, 0, r.z - 0.34, 0, e * 0.7); } }
       this.finir(this.statiques); this.lHalo.n = 0; for (const c of sim.cases.values()) if (c.o === 'tower' || c.t === 'castle') this.ajouter(this.lHalo, c.x, 0.012, c.z, 0, c.t === 'castle' ? 1.5 : 1.05); this.finir([this.lHalo]);
       // La carte d'ombres suit la taille du royaume et n'est recalculée qu'ici
       let r = 2; for (const c of sim.cases.values()) r = Math.max(r, Math.hypot(c.x, c.z) + 1.2); const sc = this.soleil.shadow.camera; if (Math.abs(sc.right - r) > 0.01) { sc.left = sc.bottom = -r; sc.right = sc.top = r; sc.near = 0.5; sc.far = 32; sc.updateProjectionMatrix(); }
       this.ombresSales = 2; return anime;
     }
+
+    _ruine(mets, x, z) { for (const [m, dx, y, dz, s] of RUINE) mets(m, null, x + dx, y, z + dz, 0.4, s, s, s, this.gris); for (let i = 0; i < 3; i++) mets('pebble', null, x + Math.sin(i * 2.3 + 1) * 0.38, 0, z + Math.cos(i * 2.3 + 1) * 0.38, i, 0.5); }
 
     // ---------- Image ----------
     maj(sim, dt, ui) {
@@ -610,17 +777,17 @@ if (!globalThis.BYK.lot1) { globalThis.BYK.lot1 = true;
       const L = this.d * 0.36; if (this.forcePluie > 0.05) for (const g of this.gouttes) { g.y -= dt * 1.7 * g.v; if (g.y < 0) { g.y += 1; g.x = Math.random(); g.z = Math.random(); } if (g.x > this.forcePluie) continue; this.ajouter(this.lPluie, this.cible.x + (g.x - 0.5) * 2 * L, g.y * 5, this.cible.z + (g.z - 0.5) * 2 * L, 0.7, 0.008, 0.26, 0.008); }
       if (this.forcePetales > 0.05) { const roses = (this.roses = this.roses || [col('#ffb7d2'), col('#ff94bd'), col('#ffe0ec')]); this.gouttes.forEach((g, i) => { if (i > 80) return; g.y -= dt * 0.12 * g.v; if (g.y < 0) { g.y += 1; g.x = Math.random(); g.z = Math.random(); } if (g.x > this.forcePetales) return; this.ajouter(this.lCube, this.cible.x + (g.x - 0.5) * 2 * L + Math.sin(this.t * 0.9 + i) * 0.25, g.y * 4, this.cible.z + (g.z - 0.5) * 2 * L, this.t * 2 + i, 0.04, 0.008, 0.03, roses[i % 3]); }); }
       // Cases proposées
-      const cs = ui && ui.cases; if (cs) { const p = 0.5 + Math.sin(this.t * 5) * 0.5; this.lCase.mat.opacity = 0.32 + p * 0.25; for (const [x, z] of cs) { /* petit carré : tuile à remplacer */ const change = ui.vide && sim.case(x, z); this.ajouter(this.lCase, x, ui.vide && !change ? -0.12 : 0.02, z, 0, change ? 0.4 + p * 0.06 : 0.92 + p * 0.06); } }
+      const cs = ui && ui.cases; if (cs) { this.dore = this.dore || new THREE.Color(1, 0.72, 0.05); const p = 0.5 + Math.sin(this.t * 5) * 0.5; this.lCase.mat.opacity = 0.32 + p * 0.25; for (const [x, z, lie] of cs) { /* petit carré : tuile à remplacer */ const change = ui.vide && sim.case(x, z); this.ajouter(this.lCase, x, ui.vide && !change ? -0.12 : 0.02, z, 0, change ? 0.4 + p * 0.06 : 0.92 + p * 0.06, undefined, undefined, lie ? this.dore : this.clair); } }
       const sel = ui && ui.sel; if (sel) this.ajouter(lot('select', this.mat), sel.x, 0.02 + Math.sin(this.t * 4) * 0.015, sel.z, 0, 1); this.anneau.visible = !!(ui && ui.rayon); if (this.anneau.visible) { this.anneau.position.set(ui.rayon.x, 0.03, ui.rayon.z); this.anneau.scale.setScalar(ui.rayon.r); }
       this.finir(dyn); for (const k in this.persos) { const l = this.persos[k]; l.anim.needsUpdate = true; this.finir([l]); }
       if (this.ombresSales > 0) { this.three.shadowMap.needsUpdate = true; this.ombresSales--; }
       this._camera(dt, sim);
     }
-    _objet(lot, k, x, y, z, a, f) { const nom = { food: 'apple', wood: 'log', iron: 'iron', coin: 'coin' }[k], s = OBJ * f * (k === 'wood' ? 1.35 : k === 'coin' ? 0.95 : 1); this.ajouter(lot(nom, this.mat), x, y, z, a, s, s, s, k === 'iron' ? (this.acier = this.acier || new THREE.Color(2.2, 2.3, 2.6)) : undefined); }
+    _objet(lot, k, x, y, z, a, f) { const nom = { food: 'apple', wood: 'log', iron: 'iron', coin: 'coin', champi: 'champi', cerise: 'cherry', glace: 'iceS', coco: 'coco' }[k], s = OBJ * f * (k === 'wood' ? 1.35 : k === 'coin' ? 0.95 : 1); this.ajouter(lot(nom, this.mat), x, y, z, a, s, s, s, k === 'iron' ? (this.acier = this.acier || new THREE.Color(2.2, 2.3, 2.6)) : undefined); }
 
     // ---------- Caméra ----------
     _camera(dt, sim) {
-      if (this.version !== this._vCadre) { this._vCadre = this.version; let u0 = 0, u1 = 0, v0 = 0, v1 = 0; for (const c of sim.cases.values()) { const u = c.x - c.z, v = c.x + c.z; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); } // largeur et hauteur à l'écran (vue en losange)
+      if (this.version !== this._vCadre) { this._vCadre = this.version; let u0 = 0, u1 = 0, v0 = 0, v1 = 0; for (const c of [...sim.cases.values(), ...sim.ruines.filter((r) => r.etat === 1)]) { const u = c.x - c.z, v = c.x + c.z; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); } // largeur et hauteur à l'écran (vue en losange)
         const J = globalThis.__byk, cu = (u0 + u1) / 2, cv = (v0 + v1) / 2; this.vue = { x: (cv + cu) / 2 + 0.3, z: (cv - cu) / 2 + 0.3, d: Math.max(13, Math.min(29, Math.max((u1 - u0 + 2) * 1.25 * (J.H / J.W), (v1 - v0 + 2) * 1.8))) }; }
       if (!this.libre && this.vue) { const k = Math.min(1, dt * 2.5); this.cible.x += (this.vue.x - this.cible.x) * k; this.cible.z += (this.vue.z - this.cible.z) * k; this.dVoulu += (this.vue.d - this.dVoulu) * k; } // cadrage automatique tant que le joueur n'a pas bougé la caméra
       this.dVoulu = Math.max(6, Math.min(42, this.dVoulu)); this.d += (this.dVoulu - this.d) * Math.min(1, dt * 10); let lim = 2; for (const c of sim.cases.values()) lim = Math.max(lim, Math.abs(c.x) + 0.5, Math.abs(c.z) + 0.5);
@@ -640,7 +807,7 @@ if (!globalThis.BYK.lot1) { globalThis.BYK.lot1 = true;
       sc.add(new THREE.HemisphereLight('#fff', '#dcc', 2.2)); const l = new THREE.DirectionalLight('#fff3dd', 2.4); l.position.set(-1, 3, 3); sc.add(l); cam.position.set(4, 4.2, 4); const px = new Uint8Array(taille * taille * 4);
       const vieuxT = rd.getRenderTarget(), vc = rd.getClearColor(col('#000')).clone(), va = rd.getClearAlpha();
       const voir = (nom, pieces, tuile) => {
-        const g = new THREE.Group(); for (const [m, dx, dz, s, r] of pieces) { const geo = this.geo.get(m); if (!geo) return; const q = new THREE.Mesh(geo, /^tile/.test(m) ? this.matHerbe : /tree/.test(m) ? this.matArbre : this.mat); q.position.set(dx, /^tile/.test(m) ? -0.2 : 0, dz); q.scale.setScalar(s); q.rotation.y = r; g.add(q); }
+        const g = new THREE.Group(); for (const [m, dx, dz, s, r, tm] of pieces) { const geo = this.persos[m] ? this.persos[m].geo : this.geo.get(m); if (!geo) return; const q = new THREE.Mesh(geo, tm ? this.mats[tm] : /^tile/.test(m) ? this.matHerbe : /^(big)?tree/.test(m) ? this.matArbre : this.mat); q.position.set(dx, /^tile/.test(m) ? -0.2 : 0, dz); q.scale.setScalar(s); q.rotation.y = r; g.add(q); }
         const b = new THREE.Box3().setFromObject(g), c = b.getCenter(V()), s = b.getSize(V()); g.position.sub(c); const w = new THREE.Group(); w.add(g); w.scale.setScalar(1.02 / Math.max(s.y * 0.8 + (s.x + s.z) * 0.3, (s.x + s.z) * 0.72)); sc.add(w); cam.lookAt(0, 0, 0);
         rd.setRenderTarget(rt); rd.setClearColor('#000', 0); rd.clear(); rd.render(sc, cam); rd.readRenderTargetPixels(rt, 0, 0, taille, taille, px); sc.remove(w); void tuile;
         const cv = document.createElement('canvas'); cv.width = cv.height = taille; const cx = cv.getContext('2d'), im = cx.createImageData(taille, taille); const seuil = (i) => px[i + 3] > 127;
@@ -649,7 +816,7 @@ if (!globalThis.BYK.lot1) { globalThis.BYK.lot1 = true;
         for (let y = 0; y < taille; y++) for (let x = 0; x < taille; x++) if (!plein(x, y) && (plein(x + 1, y) || plein(x - 1, y) || plein(x, y + 1) || plein(x, y - 1))) { const o = (y * taille + x) * 4; im.data[o] = 48; im.data[o + 1] = 34; im.data[o + 2] = 40; im.data[o + 3] = 255; }
         cx.putImageData(im, 0, 0); out[nom] = cv;
       };
-      voir('grass', [['tile', 0, 0, 1, 0]]); voir('path', [['tile-straight', 0, 0, 1, 0]]); TOURS.forEach(([m], i) => voir('tower' + (i ? i + 1 : ''), [[m, 0, 0, 1, 0]])); CHATEAU.forEach(([m], i) => voir('castle' + (i + 1), [[m, 0, 0, 1, 0]]));
+      for (const k in SOLS) voir(k, [[SOLS[k][0], 0, 0, 1, 0, SOLS[k][1]]]); for (const k of ['minion', 'rogue', 'warrior', 'mage']) voir('m_' + k, [[k, 0, 0, 1, 0.8]]); voir('nest', [['gate', 0, 0, 1, 0]]); voir('ruine', [['tower2', 0, 0, 1, 0.4]]); for (const [k, m] of [['champi', 'champi'], ['cerise', 'cherry'], ['glace', 'iceS'], ['coco', 'coco']]) voir(k, [[m, 0, 0, 1, 0.5]]); voir('path', [['tile-straight', 0, 0, 1, 0]]); TOURS.forEach(([m], i) => voir('tower' + (i ? i + 1 : ''), [[m, 0, 0, 1, 0]])); CHATEAU.forEach(([m], i) => voir('castle' + (i + 1), [[m, 0, 0, 1, 0]]));
       for (const k in PIECES) voir(k, PIECES[k]); for (const k in ARME) voir(k, [[k, 0, 0, 1, 0.5]]); voir('wood', [['log', 0, 0, 1, 0.3]]);
       rd.setRenderTarget(vieuxT); rd.setClearColor(vc, va); rt.dispose(); return out;
     }
@@ -666,7 +833,7 @@ if (!globalThis.BYK.lot1) { globalThis.BYK.lot1 = true;
     ['#c8553d', '#c8553d', '#c8553d'].forEach((c, i) => m.set('tower' + (i + 1), cyl(0.4, 1 + i * 0.4, c))); [1, 2, 3].forEach((i) => m.set('castle' + i, boite(0.9, 0.9 + i * 0.2, 0.9, '#7a4fc9'))); m.set('gate', cyl(0.4, 0.06, '#3b3550'));
     m.set('tree', cone(0.25, 0.6, '#2f8f5b')); m.set('bigtree', cone(0.3, 0.9, '#2a7f50')); m.set('rocks', boite(0.5, 0.3, 0.5, '#8d94a3')); m.set('crystal', cone(0.25, 0.7, '#58d0e0', 5)); m.set('tuft', cone(0.08, 0.1, '#3f9d5c', 4)); m.set('pebble', boite(0.1, 0.06, 0.1, '#9aa')); m.set('wheat', boite(0.8, 0.8, 0.8, '#e9c34a')); m.set('pumpkin', boite(0.9, 0.8, 0.9, '#ec8a35'));
     m.set('cannon', boite(0.4, 0.4, 0.7, '#4c5266')); m.set('ballista', boite(0.7, 0.35, 0.4, '#a5693c')); m.set('catapult', boite(0.6, 0.5, 0.7, '#8a5a34')); m.set('arrow', boite(0.05, 0.05, 0.4, '#fff')); m.set('ball', boite(0.2, 0.2, 0.2, '#333')); m.set('boulder', boite(0.3, 0.3, 0.3, '#777')); m.set('select', boite(1, 0.02, 1, '#ffe27a')); m.set('spikes', cone(0.4, 0.4, '#aab', 4)); m.set('bomb', cyl(0.4, 0.6, '#333'));
-    m.set('log', boite(1, 0.35, 0.35, '#9a6236')); m.set('iron', boite(0.8, 0.6, 0.8, '#b7c0cf')); m.set('coin', boite(0.8, 0.8, 0.2, '#ffcf3a')); m.set('apple', boite(0.8, 0.8, 0.8, '#e5484d'));
+    m.set('log', boite(1, 0.35, 0.35, '#9a6236')); m.set('iron', boite(0.8, 0.6, 0.8, '#b7c0cf')); m.set('coin', boite(0.8, 0.8, 0.2, '#ffcf3a')); for (const [n, c] of [['ruinBas', '#999'], ['ruinMil', '#999'], ['snowTile', '#eef'], ['snowTree', '#dfe'], ['snowBigTree', '#dfe'], ['ice', '#9df'], ['iceS', '#9df'], ['maple', '#d73'], ['champi', '#d33'], ['champis', '#d33'], ['cactus', '#4a6'], ['cactus2', '#4a6'], ['palm', '#4a6'], ['coco', '#853'], ['cherry', '#d24'], ['fleur', '#a5d'], ['snowman', '#fff'], ['mill', '#c96']]) m.set(n, boite(0.5, n === 'snowTile' ? 0.2 : 0.5, 0.5, c)); m.set('apple', boite(0.8, 0.8, 0.8, '#e5484d'));
     m.set('char-knight', cyl(0.55, 2.2, '#3f7be0')); [['minion', '#efe7d2'], ['rogue', '#9c2f45'], ['warrior', '#6f6a63'], ['mage', '#7a4fc9']].forEach(([k, c]) => m.set('char-' + k, cone(0.7, 2.2, c, 6))); return m;
   };
   BYK.Rendu = Rendu;
@@ -674,7 +841,7 @@ if (!globalThis.BYK.lot1) { globalThis.BYK.lot1 = true;
 
 }
 };
-gdjs.RoyaumeCode.userFunc0x954428 = function GDJSInlineCode(runtimeScene) {
+gdjs.RoyaumeCode.userFunc0x913830 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // Généré par tools/injecter.mjs à partir de src/ : ne pas modifier ici.
 if (!globalThis.BYK.lot2) { globalThis.BYK.lot2 = true;
@@ -683,9 +850,9 @@ if (!globalThis.BYK.lot2) { globalThis.BYK.lot2 = true;
 (() => {
   const ENCRE = 0x3d2616, CREME = 0xfff3d6, IC = { food: 'I_C_Bread', iron: 'I_SilverBar', coin: 'I_GoldCoin', appat: 'I_C_RawMeat' };
   const PERI = { calme: 'S_Light02', pluie: 'S_Water01', nuit: 'S_Light03', cerisiers: 'I_C_Cherry', famine: 'I_Bone' };
-  const AMEL = { epee: 'W_Sword001', bottes: 'A_Shoes02', sac: 'I_Chest02', butin: 'I_Ruby' };
+  const AMEL = { epee: 'W_Sword001', bottes: 'A_Shoes02', sac: 'I_Chest02', butin: 'I_Ruby', potion: 'v_champi', the: 'v_cerise', givre: 'v_glace', caravane: 'v_coco' };
   const fmt = (n) => { n = Math.floor(n); if (n < 10000) return String(n).replace(/\B(?=(\d{3})+$)/g, ' '); for (const [d, s] of [[1e9, 'G'], [1e6, 'M'], [1e3, 'k']]) if (n >= d) return (n / d).toFixed(n / d < 100 ? 1 : 0).replace('.', ',') + s; };
-  BYK.fmt = fmt; BYK.ICONES = [...new Set([...Object.values(IC), ...Object.values(PERI), ...Object.values(AMEL), 'I_Chest01', 'I_Scroll', 'S_Bow10', 'E_Wood02', 'I_Clock'])];
+  BYK.fmt = fmt; BYK.ICONES = [...new Set([...Object.values(IC), ...Object.values(PERI), ...Object.values(AMEL).filter((i) => i[0] !== 'v'), 'I_Chest01', 'I_Scroll', 'S_Bow10', 'E_Wood02', 'I_Clock'])];
   BYK.CADRES = ['brun', 'brun_creux', 'beige', 'beige_creux', 'blanc_creux', 'vert', 'vert_bas', 'jaune', 'jaune_bas', 'rouge', 'rouge_bas', 'gris', 'gris_bas', 'bleu', 'bleu_bas'];
 
   class UI {
@@ -694,7 +861,7 @@ if (!globalThis.BYK.lot2) { globalThis.BYK.lot2 = true;
       this.im = scene.getGame().getImageManager(); this.police = scene.getGame().getFontManager().getFontFamily('Jersey15.ttf'); this.tex = {};
       const v = jeu.rendu.vignettes(40); for (const k in v) { this.tex['v_' + k] = PIXI.Texture.from(v[k], { scaleMode: PIXI.SCALE_MODES.NEAREST }); }
       for (const n of [...BYK.ICONES.map((i) => i + '.png'), ...BYK.CADRES.map((c) => 'ui_' + c + '.png')]) { const t = this.im.getPIXITexture(n); t.baseTexture.scaleMode = PIXI.SCALE_MODES.NEAREST; this.tex[n.replace('.png', '')] = t; }
-      this.mode = null; this.feuille = null; this.onglet = 'tuiles'; this.defil = { inv: 0, liste: 0 }; this.flots = []; this.vols = []; this.t = 0; this.affiche = jeu.sim.coins; this.bandeaux = [];
+      this.mode = null; this.feuille = null; this.onglet = 'tuiles'; this.ongletQ = 'aventure'; this.defil = { inv: 0, liste: 0 }; this.flots = []; this.vols = []; this.t = 0; this.affiche = jeu.sim.coins; this.bandeaux = [];
       this.cHud = new PIXI.Container(); this.cBas = new PIXI.Container(); this.cGuide = new PIXI.Container(); this.cFlot = new PIXI.Container(); this.cFeuille = new PIXI.Container(); this.cBandeau = new PIXI.Container();
       this.base.addChild(this.cFlot, this.cHud, this.cBas, this.cGuide, this.cFeuille, this.cBandeau); this.sig = {};
     }
@@ -708,38 +875,35 @@ if (!globalThis.BYK.lot2) { globalThis.BYK.lot2 = true;
     }
     cadre(p, nom, x, y, w, h) { const c = new PIXI.NineSlicePlane(this.tex['ui_' + nom], 8, 8, 8, 8); c.position.set(x, y); c.width = w; c.height = h; p.addChild(c); return c; }
     icone(p, nom, x, y, s) { const c = new PIXI.Sprite(this.tex[nom]); c.anchor.set(0.5); c.position.set(x, y); const k = s / Math.max(c.texture.width, c.texture.height); c.scale.set(k); p.addChild(c); return c; }
-    ic(k) { return k === 'wood' ? 'v_wood' : IC[k]; }
+    ic(k) { return IC[k] || 'v_' + k; }
     zone(p, x, y, w, h, tap) { const c = new PIXI.Container(); c.position.set(x, y); c.zone = [0, 0, w, h]; c.tap = tap; p.addChild(c); return c; }
     bouton(p, coul, x, y, w, h, tap, o = {}) { const c = this.zone(p, x, y, w, h, tap); c.fond = this.cadre(c, coul, 0, 0, w, h); c.coul = coul; c.dedans = new PIXI.Container(); c.addChild(c.dedans); c.son = o.son; if (o.txt) this.txt(c.dedans, o.txt, w / 2, h / 2 - 2, o.t || 16, o.c || ENCRE, { ax: 0.5, max: w - 12 }); return c; }
     cout(p, c, x, y, o = {}) { // suite « icône nombre » centrée sur x
-      const g = new PIXI.Container(); let cx = 0; const s = this.jeu.sim, t = o.t || 14; for (const k of ['coins', 'wood', 'iron']) if (c[k]) { this.icone(g, this.ic(k === 'coins' ? 'coin' : k), cx + 8, 0, 17); const a = k === 'coins' ? s.coins : s.res[k]; const tx = this.txt(g, fmt(c[k]), cx + 19, 0, t, a >= c[k] ? ENCRE : 0xb3261e); cx += 19 + tx.width + 7; }
+      const g = new PIXI.Container(); let cx = 0; const s = this.jeu.sim, t = o.t || 14; for (const k of Object.keys(c)) if (c[k]) { this.icone(g, this.ic(k === 'coins' ? 'coin' : k), cx + 8, 0, 17); const a = k === 'coins' ? s.coins : s.res[k]; const tx = this.txt(g, fmt(c[k]), cx + 19, 0, t, a >= c[k] ? ENCRE : 0xb3261e); cx += 19 + tx.width + 7; }
       const w = cx - 7; const m = o.max && w > o.max ? o.max / w : 1; g.scale.set(m); g.position.set(x - (w * m) / 2, y); p.addChild(g); return g;
     }
     _vide(c) { c.removeChildren().forEach((e) => e.destroy({ children: true })); }
 
     // ---------- Toujours visible ----------
     _hud(sim) {
-      const P = sim.periode, q = sim.queteCourante(), qf = q && q.val >= q.but, sig = [fmt(this.affiche), sim.res.food, sim.res.wood, sim.res.iron, sim.stockMax, Math.floor(sim.appat), P, sim.temps >= BYK.CFG.debutPeriodes && sim.periodesActives ? Math.ceil(sim.resteePeriode() / 1) : 0, q && q.txt + q.val].join('|');
-      if (sig !== this.sig.hud) {
-        this.sig.hud = sig; const c = this.cHud; this._vide(c); const X = this.X + 8, y = this.haut + 8, L = this.L - 16;
-        const b = this.zone(c, X, y, 128, 38, () => this.ouvrir('boutique')); this.cadre(b, 'brun', 0, 0, 128, 38); this.icone(b, 'I_GoldCoin', 20, 18, 28); this.txt(b, fmt(this.affiche), 38, 18, 21, CREME, { max: 82 }); this.posOr = { x: X + 20, y: y + 18 };
-        const ap = this.zone(c, X + 134, y, 76, 38, () => this.ouvrir('appat')); this.cadre(ap, 'brun', 0, 0, 76, 38); this.icone(ap, IC.appat, 19, 18, 26); this.txt(ap, fmt(sim.appat), 36, 18, 18, 0xffb39a, { max: 34 });
-        const actif = sim.temps >= BYK.CFG.debutPeriodes && sim.periodesActives; if (actif || P !== 'calme') { const e = this.zone(c, X + 216, y, 78, 38, () => this.bandeau(BYK.PERIODES[P].nom, BYK.PERIODES[P].desc, PERI[P])); this.cadre(e, 'brun', 0, 0, 78, 38); this.icone(e, PERI[P], 18, 18, 24); const r = Math.ceil(sim.resteePeriode()); this.txt(e, Math.floor(r / 60) + ':' + String(r % 60).padStart(2, '0'), 34, 18, 15, CREME); }
-        const re = this.bouton(c, 'brun', X + L - 40, y, 40, 38, () => this.ouvrir('reglages')); { const g = new PIXI.Graphics(); for (let i = 0; i < 3; i++) g.beginFill(CREME).drawRect(10, 10 + i * 7, 20, 3).endFill(); re.dedans.addChild(g); }
-        ['food', 'wood', 'iron'].forEach((k, i) => { const w = 78, z = this.zone(c, X + i * (w + 4), y + 43, w, 28, () => this.ouvrir('marche')); this.cadre(z, 'beige', 0, 0, w, 28); const f = Math.min(1, sim.res[k] / sim.stockMax); const j = new PIXI.Graphics(); j.beginFill(f >= 1 ? 0xe0603f : 0xe2a93b, 0.75).drawRect(5, 20, (w - 10) * f, 3).endFill(); z.addChild(j); this.icone(z, this.ic(k), 15, 13, 21); this.txt(z, fmt(sim.res[k]), 29, 12, 14, ENCRE, { max: 44 }); });
-        if (q) { const w = Math.min(L, 300), z = this.zone(c, X, y + 76, w, 32, qf ? () => this.jeu.reclamer() : () => {}); this.cadre(z, qf ? 'jaune' : 'blanc_creux', 0, 0, w, 32); this.icone(z, 'I_Scroll', 17, 15, 22); this.txt(z, q.txt, 33, 15, 13, ENCRE, { max: w - 118 }); if (!qf) this.txt(z, fmt(q.val) + '/' + fmt(q.but), w - 62, 15, 13, 0x7a5a3a, { ax: 1 }); this.icone(z, 'I_GoldCoin', w - 48, 15, 17); this.txt(z, fmt(q.or), w - 37, 15, 13, ENCRE, { max: 32 }); this.posQuete = { x: X, y: y + 76, w, h: 32 }; this.zQuete = z; }
-      }
-      if (this.zQuete && !this.zQuete.destroyed && qf) this.zQuete.y = this.haut + 84 + Math.sin(this.t * 5) * 2;
+      const P = sim.periode, rares = Object.values(BYK.BIOMES).map((b) => b.res).filter((r) => sim.res[r] > 0), rare = rares.includes(this.rare) ? this.rare : rares[0], ress = ['food', 'wood', 'iron', ...(rare ? [rare] : [])], actif = sim.temps >= BYK.CFG.debutPeriodes && sim.periodesActives;
+      const sig = [fmt(this.affiche), ...ress.map((k) => k + sim.res[k]), sim.stockMax, P, actif ? Math.ceil(sim.resteePeriode()) : 0].join('|'); if (sig === this.sig.hud) return;
+      this.sig.hud = sig; const c = this.cHud; this._vide(c); const X = this.X + 8, y = this.haut + 8, L = this.L - 16;
+      const b = this.zone(c, X, y, 128, 38, () => this.ouvrir('boutique')); this.cadre(b, 'brun', 0, 0, 128, 38); this.icone(b, 'I_GoldCoin', 20, 18, 28); this.txt(b, fmt(this.affiche), 38, 18, 21, CREME, { max: 82 });
+      if (actif || P !== 'calme') { const e = this.zone(c, X + 134, y, 78, 38, () => this.bandeau(BYK.PERIODES[P].nom, BYK.PERIODES[P].desc, PERI[P])); this.cadre(e, 'brun', 0, 0, 78, 38); this.icone(e, PERI[P], 18, 18, 24); const r = Math.ceil(sim.resteePeriode()); this.txt(e, Math.floor(r / 60) + ':' + String(r % 60).padStart(2, '0'), 34, 18, 15, CREME); }
+      const re = this.bouton(c, 'brun', X + L - 40, y, 40, 38, () => this.ouvrir('reglages')); { const g = new PIXI.Graphics(); for (let i = 0; i < 3; i++) g.beginFill(CREME).drawRect(10, 10 + i * 7, 20, 3).endFill(); re.dedans.addChild(g); }
+      this.posRes = {}; ress.forEach((k, i) => { const w = 78, z = this.zone(c, X + i * (w + 4), y + 43, w, 28, () => this.ouvrir('marche')); this.posRes[k] = { x: X + i * (w + 4) + 15, y: y + 56 }; this.cadre(z, 'beige', 0, 0, w, 28); const f = Math.min(1, sim.res[k] / sim.stockMax); const j = new PIXI.Graphics(); j.beginFill(f >= 1 ? 0xe0603f : 0xe2a93b, 0.75).drawRect(5, 20, (w - 10) * f, 3).endFill(); z.addChild(j); this.icone(z, this.ic(k), 15, 13, 21); this.txt(z, fmt(sim.res[k]), 29, 12, 14, ENCRE, { max: 44 }); });
     }
     _barre(sim) {
-      const inv = Object.keys(BYK.ITEMS).filter((k) => sim.inv[k] > 0), m = this.mode, appel = sim.quete >= 4 && sim.portes.length > 0, cd = Math.ceil(sim.cdAppel), sig = inv.map((k) => k + sim.inv[k]).join() + (m ? m.type + m.k : '') + (appel ? 'A' + cd + '/' + sim.tailleVague() : '') + (this.feuille ? 'F' : ''); if (sig === this.sig.bas) return; this.sig.bas = sig;
-      const c = this.cBas; this._vide(c); c.visible = !this.feuille; const L = this.L - 16, X = this.X + 8, yb = this.H - this.bas - 62; this.posInv = {}; const w3 = (L - 12) / 3;
-      const nav = (i, coul, ic, t, f) => { const b = this.bouton(c, coul, X + i * (w3 + 6), yb, w3, 54, f); this.icone(b.dedans, ic, w3 / 2, 19, 30); this.txt(b.dedans, t, w3 / 2, 41, 13, ENCRE, { ax: 0.5 }); return b; };
-      nav(0, 'beige', 'I_GoldCoin', 'Marché', () => this.ouvrir('marche')); nav(1, 'jaune', 'I_Chest01', 'Boutique', () => this.ouvrir('boutique')); nav(2, 'beige', 'S_Bow10', 'Royaume', () => this.ouvrir('royaume')); { const y = yb - (inv.length ? 164 : 92) - (m ? 38 : 0); [['+', 0.8], ['-', 1.25]].forEach(([t, k], i) => { const b = this.bouton(c, 'beige', X + L - 40, y + i * 44, 40, 40, () => { this.jeu.rendu.libre = true; this.jeu.rendu.dVoulu *= k; this.jeu.son('clic'); }); const g = new PIXI.Graphics(); g.beginFill(ENCRE).drawRect(12, 17, 16, 4); if (!i) g.drawRect(18, 11, 4, 16); g.endFill(); b.dedans.addChild(g); }); }
-      this.posAppel = null; if (appel) { const y = yb - (inv.length ? 128 : 56) - (m ? 38 : 0), w = 136, b = this.bouton(c, cd ? 'gris' : 'rouge', X, y, w, 48, () => (sim.appeler() ? 0 : this.jeu.son('non'))); this.posAppel = { x: X, y, w, h: 48 }; this.icone(b.dedans, IC.appat, 23, 22, 32).alpha = cd ? 0.5 : 1; this.txt(b.dedans, 'Appâter', 44, 15, 17, cd ? 0x5b5148 : CREME); this.txt(b.dedans, cd ? 'dans ' + cd + ' s' : sim.tailleVague() + ' monstres', 44, 32, 12.5, cd ? 0x5b5148 : CREME, { max: w - 50 }); }
-      this.posNav = [0, 1, 2].map((i) => ({ x: X + i * (w3 + 6), y: yb, w: w3, h: 54 }));
+      const inv = Object.keys(BYK.ITEMS).filter((k) => sim.inv[k] > 0), m = this.mode, pr = sim.pretes(), npr = pr.aventure + pr.jour + pr.semaine, appel = sim.quete >= 6 && sim.nids.length > 0, cd = Math.ceil(sim.cdAppel), sig = inv.map((k) => k + sim.inv[k]).join() + (m ? m.type + m.k : '') + (appel ? 'A' + cd : '') + 'Q' + npr + (this.feuille ? 'F' : '') + (m && this.jeu.cases && this.jeu.cases.some((c) => c[2]) ? 'D' : ''); if (sig === this.sig.bas) return; this.sig.bas = sig;
+      const c = this.cBas; this._vide(c); c.visible = !this.feuille; const L = this.L - 16, X = this.X + 8, yb = this.H - this.bas - 62; this.posInv = {}; const w3 = (L - 15) / 4;
+      const nav = (i, coul, ic, t, f) => { const b = this.bouton(c, coul, X + i * (w3 + 5), yb, w3, 54, f); this.icone(b.dedans, ic, w3 / 2, 19, 30); this.txt(b.dedans, t, w3 / 2, 41, 13, ENCRE, { ax: 0.5 }); return b; };
+      { const q = nav(0, 'beige', 'I_Scroll', 'Quêtes', () => { this.ongletQ = pr.aventure || !npr ? 'aventure' : pr.jour ? 'jour' : 'semaine'; this.ouvrir('quetes'); }); if (npr) { const g = new PIXI.Graphics(); g.beginFill(ENCRE).drawRect(w3 - 24, -4, 24, 20).endFill().beginFill(0xe0503a).drawRect(w3 - 22, -2, 20, 16).endFill(); q.dedans.addChild(g); this.txt(q.dedans, String(npr), w3 - 12, 6, 14, CREME, { ax: 0.5 }); } }
+      nav(1, 'beige', 'I_GoldCoin', 'Marché', () => this.ouvrir('marche')); nav(2, 'jaune', 'I_Chest01', 'Boutique', () => this.ouvrir('boutique')); nav(3, 'beige', 'S_Bow10', 'Royaume', () => this.ouvrir('royaume'));
+      this.posAppel = null; if (appel) { const w = 104, h = 38, y = yb - (inv.length ? 114 : 44) - (m ? 38 : 0), b = this.bouton(c, cd ? 'gris' : 'rouge', X, y, w, h, () => (sim.appeler() ? 0 : this.jeu.son('non'))); this.posAppel = { x: X, y, w, h }; this.icone(b.dedans, IC.appat, 19, 17, 25).alpha = cd ? 0.5 : 1; this.txt(b.dedans, cd ? cd + ' s' : 'Appâter', 35, 17, 15.5, cd ? 0x5b5148 : CREME, { max: w - 42 }); }
+      this.posNav = [0, 1, 2, 3].map((i) => ({ x: X + i * (w3 + 5), y: yb, w: w3, h: 54 }));
       if (m) { // consigne de pose
-        const y = yb - 74 - 38, t = m.type === 'depl' ? 'Touche la nouvelle case' : BYK.ITEMS[m.k].sur === 'path' ? 'Touche un chemin' : m.k === 'path' ? 'Touche une herbe ou le vide' : m.k === 'grass' ? 'Touche un chemin ou le vide' : 'Touche une herbe libre'; const z = this.zone(c, X, y, L, 34, () => {}); this.cadre(z, 'brun', 0, 0, L, 34); this.icone(z, 'v_' + m.k, 20, 15, 28); this.txt(z, BYK.ITEMS[m.k].nom + ' : ' + t.toLowerCase(), 38, 16, 14, CREME, { max: L - 124 }); this.bouton(z, 'rouge', L - 78, 2, 74, 29, () => this.annuler(), { txt: 'Annuler', t: 13, c: CREME });
+        const y = yb - 74 - 38, t = m.type === 'depl' ? 'Touche la nouvelle case' : BYK.ITEMS[m.k].sur === 'path' ? 'Touche un chemin' : BYK.ITEMS[m.k].sur === 'vide' ? 'Touche une tuile ou le vide' : this.jeu.cases && this.jeu.cases.some((c) => c[2]) ? 'Case dorée = bonus' : 'Touche une tuile libre'; const z = this.zone(c, X, y, L, 34, () => {}); this.cadre(z, 'brun', 0, 0, L, 34); this.icone(z, 'v_' + m.k, 20, 15, 28); this.txt(z, BYK.ITEMS[m.k].nom + ' : ' + t.toLowerCase(), 38, 16, 14, CREME, { max: L - 124 }); this.bouton(z, 'rouge', L - 78, 2, 74, 29, () => this.annuler(), { txt: 'Annuler', t: 13, c: CREME });
       }
       if (inv.length) {
         const y = yb - 70, z = this.zone(c, X, y, L, 64, () => {}); this.cadre(z, 'brun', 0, 0, L, 64); const fen = new PIXI.Container(); z.addChild(fen); const mk = new PIXI.Graphics(); mk.beginFill(0xffffff).drawRect(5, 0, L - 10, 64).endFill(); z.addChild(mk); fen.mask = mk; const tot = inv.length * 58; this.defilMax = { ...(this.defilMax || {}), inv: Math.max(0, tot - (L - 14)) }; this.defil.inv = Math.min(this.defil.inv, this.defilMax.inv); fen.x = -this.defil.inv; this.fenInv = fen; z.defil = 'inv'; z.clip = true;
@@ -756,9 +920,9 @@ if (!globalThis.BYK.lot2) { globalThis.BYK.lot2 = true;
     _feuille(sim) {
       const f = this.feuille, c = this.cFeuille; if (!f) { if (c.children.length) this._vide(c); this.sig.f = null; return; }
       const cs = f === 'fiche' ? sim.case(this.fiche.x, this.fiche.z) : null; if (f === 'fiche' && (!cs || (!cs.o && cs.t === 'castle' && !this.fiche))) { this.fermer(true); return; }
-      const sig = [f, this.onglet, Math.floor(sim.coins / Math.max(1, Math.pow(10, Math.floor(Math.log10(sim.coins + 1)) - 2))), ...Object.values(sim.res), sim.nbTuiles, JSON.stringify(sim.inv), JSON.stringify(sim.amel), sim.chateau, cs && (cs.o || '') + cs.n, JSON.stringify(sim.options), sim.periodesActives, this.confirme].join('|');
+      const sig = [f, this.onglet, Math.floor(sim.coins / Math.max(1, Math.pow(10, Math.floor(Math.log10(sim.coins + 1)) - 2))), ...Object.values(sim.res), sim.nbTuiles, JSON.stringify(sim.inv), JSON.stringify(sim.amel), sim.chateau, cs && (cs.o || '') + cs.n + (cs.liens || []) + !!cs.suiv, JSON.stringify(sim.options), sim.periodesActives, this.confirme, this.ongletQ, sim.siege ? 1 : 0, Object.keys(sim.trouves) + '/' + Object.keys(sim.biomes), f === 'quetes' ? [sim.quete, (sim.queteCourante() || {}).val, sim.jour.coffre, ...[...sim.jour.l, ...sim.semaine.l].map((m) => sim.avance(m) + '' + m.pris), Object.values(sim.vus)].join() : ''].join('|');
       if (sig !== this.sig.f) {
-        this.sig.f = sig; this._vide(c); const v = this.zone(c, 0, 0, this.W, this.H, () => this.fermer()); const n = new PIXI.Graphics(); n.beginFill(0x1d120c, 0.32).drawRect(0, 0, this.W, this.H).endFill(); v.addChild(n); v.muet = true; this.fen = null; this['_' + f](sim, c, cs);
+        this.sig.f = sig; this._vide(c); const v = this.zone(c, 0, 0, this.W, this.H, () => this.fermer()); const n = new PIXI.Graphics(); n.beginFill(0x1d120c, 0.32).drawRect(0, 0, this.W, this.H).endFill(); v.addChild(n); v.muet = true; this.fen = null; this['_' + f](sim, c, cs || this.fiche);
       }
       const k = Math.min(1, (this.t - this.tF) / 0.18), e = 1 - (1 - k) ** 3; if (c.children[1]) c.children[1].y = c.children[1].y0 + (1 - e) * 220; c.children[0].alpha = e; if (this.fen) this.fen.y = -this.defil.liste;
     }
@@ -767,11 +931,16 @@ if (!globalThis.BYK.lot2) { globalThis.BYK.lot2 = true;
     }
     _liste(p, y, h, n, hl) { const L = this.L - 8, z = this.zone(p, 8, y, L - 16, h, () => {}); z.muet = true; z.clip = true; z.defil = 'liste'; const m = new PIXI.Graphics(); m.beginFill(0xffffff).drawRect(0, 0, L - 16, h).endFill(); z.addChild(m); const f = new PIXI.Container(); f.mask = m; z.addChild(f); this.fen = f; this.defilMax = { ...(this.defilMax || {}), liste: Math.max(0, n * hl - h) }; this.defil.liste = Math.min(this.defil.liste, this.defilMax.liste); return [f, L - 16]; }
     _boutique(sim, c) {
-      const l = Object.entries(BYK.ITEMS).filter(([, i]) => i.cat === this.onglet), hl = 72, h = Math.min(116 + Math.max(3, l.length) * hl, 468, this.H - 150), p = this._panneau(c, 'Boutique', 'I_Chest01', h), L = this.L - 8; this.icone(p, 'I_GoldCoin', L - 132, 25, 24); this.txt(p, fmt(sim.coins), L - 118, 25, 18, 0xffdf6b, { max: 64 });
-      const T = [['tuiles', 'Tuiles', 'v_grass'], ['tours', 'Tours', 'v_tower'], ['nature', 'Nature', 'v_tree'], ['armes', 'Armes', 'v_cannon']], w = (L - 16 - 12) / 4;
+      const l = Object.entries(BYK.ITEMS).filter(([, i]) => i.cat === this.onglet && (!i.bio || sim.biomes[i.bio])), bio = this.onglet === 'biomes', hl = 72, h = Math.min(116 + Math.max(bio ? 4 : 3, l.length) * hl, 468, this.H - 150), p = this._panneau(c, 'Boutique', 'I_Chest01', h), L = this.L - 8; this.icone(p, 'I_GoldCoin', L - 132, 25, 24); this.txt(p, fmt(sim.coins), L - 118, 25, 18, 0xffdf6b, { max: 64 });
+      const T = [['tuiles', 'Tuiles', 'v_grass'], ['nature', 'Nature', 'v_tree'], ['combat', 'Combat', 'v_tower'], ['biomes', 'Biomes', 'v_sakura']], w = (L - 16 - 12) / 4;
       T.forEach(([k, t, ic], i) => { const b = this.bouton(p, this.onglet === k ? 'jaune' : 'beige', 8 + i * (w + 4), 50, w, 50, () => { this.onglet = k; this.defil.liste = 0; this.jeu.son('clic'); }); this.icone(b.dedans, ic, w / 2, 17, 28); this.txt(b.dedans, t, w / 2, 38, 13, ENCRE, { ax: 0.5 }); });
-      const [f, W] = this._liste(p, 106, h - 114, l.length, hl);
+      const [f, W] = this._liste(p, 106, h - 114, bio ? 4 : l.length, hl); if (bio) { Object.keys(BYK.BIOMES).forEach((b, j) => this._ligneBiome(sim, f, W, b, j * hl, hl)); return; }
       l.forEach(([k], j) => this._ligneAchat(sim, f, W, k, j * hl, hl, (n) => this.acheter(k, n)));
+    }
+    _ligneBiome(sim, f, W, b, y, hl) {
+      const B = BYK.BIOMES[b], a = sim.biomes[b], t = sim.trouves[b], px = sim.prixBiome(), ok = t && !a && sim.coins >= px; this.cadre(f, 'beige', 0, y, W, hl - 5); this.cadre(f, 'beige_creux', 8, y + 7, 52, 52); const v = this.icone(f, 'v_' + B.vig, 34, y + 32, 46); if (!t && !a) { v.tint = 0x4a4038; v.alpha = 0.7; }
+      this.txt(f, B.nom, 68, y + 17, 17); this.txt(f, a ? 'Ses tuiles et objets sont en vente' : t ? 'Nouvelles tuiles, ressource et objets' : 'Envahis sa tour abandonnée', 68, y + 29, 12.5, 0x7a5233, { large: W - 182, ay: 0 });
+      const c = this.bouton(f, ok ? 'vert' : 'gris', W - 106, y + 11, 98, 44, () => { if (!sim.acheterBiome(b)) this.jeu.son('non'); }); if (a || !t) this.txt(c.dedans, a ? 'Débloqué' : 'À trouver', 49, 20, 14, 0x5b5148, { ax: 0.5 }); else { this.icone(c.dedans, 'I_GoldCoin', 19, 20, 23); this.txt(c.dedans, fmt(px), 34, 20, 17, ok ? ENCRE : 0x8a4a3a, { max: 58 }); }
     }
     // Boutique : l'achat va dans le stock, la feuille reste ouverte. On pose ensuite depuis la barre du bas.
     acheter(k, n = 1) { if (!this.jeu.sim.acheter(k, n)) this.jeu.son('non'); }
@@ -785,28 +954,57 @@ if (!globalThis.BYK.lot2) { globalThis.BYK.lot2 = true;
       const b = this.bouton(f, ok && a ? 'vert' : 'gris', W - 106, y + 11, 98, 44, () => (ok ? tap(1) : this.jeu.son('non'))); if (ok) { this.icone(b.dedans, 'I_GoldCoin', 19, 20, 23); this.txt(b.dedans, fmt(px), 34, 20, 17, a ? ENCRE : 0x8a4a3a, { max: 58 }); } else { this.txt(b.dedans, 'À ' + i.need + ' tuiles', 49, 20, 13, 0x5b5148, { ax: 0.5, max: 88 }); }
     }
     _marche(sim, c) {
-      const p = this._panneau(c, 'Marché', 'I_GoldCoin', 330), L = this.L - 8, W = L - 16; let tot = 0; ['food', 'wood', 'iron'].forEach((k, j) => {
-        const y = 52 + j * 66, n = sim.res[k], v = Math.floor(n * sim.prixVente(k)); tot += v; this.cadre(p, 'beige', 8, y, W, 61); this.icone(p, this.ic(k), 38, y + 28, 38); this.txt(p, { food: 'Nourriture', wood: 'Bois', iron: 'Fer' }[k], 66, y + 17, 17); this.txt(p, fmt(n) + ' / ' + fmt(sim.stockMax), 66, y + 36, 14, n >= sim.stockMax ? 0xb3261e : 0x7a5233, { gras: false });
-        const g = new PIXI.Graphics(); g.beginFill(0xb08a5c).drawRect(66, y + 47, W - 190, 5).endFill().beginFill(0xe2a93b).drawRect(66, y + 47, (W - 190) * Math.min(1, n / sim.stockMax), 5).endFill(); p.addChild(g); const b = this.bouton(p, n ? 'vert' : 'gris', L - 116, y + 8, 98, 44, () => (sim.vendre(k) ? 0 : this.jeu.son('non'))); this.icone(b.dedans, 'I_GoldCoin', 19, 20, 23); this.txt(b.dedans, '+' + fmt(v), 34, 20, 17, ENCRE, { max: 58 });
+      const K = ['food', 'wood', 'iron', ...Object.values(BYK.BIOMES).map((b) => b.res).filter((r) => sim.res[r] > 0)], hl = 66, vis = Math.min(K.length * hl, Math.max(3 * hl, Math.min(5 * hl, this.H - 290))), p = this._panneau(c, 'Marché', 'I_GoldCoin', vis + 132), L = this.L - 8, [f, W] = this._liste(p, 52, vis, K.length, hl); let tot = 0; K.forEach((k, j) => {
+        const y = j * hl, n = sim.res[k], v = Math.floor(n * sim.prixVente(k)); tot += v; this.cadre(f, 'beige', 0, y, W, 61); this.icone(f, this.ic(k), 30, y + 28, 38); this.txt(f, BYK.RES[k], 58, y + 17, 17); this.txt(f, fmt(n) + ' / ' + fmt(sim.stockMax), 58, y + 36, 14, n >= sim.stockMax ? 0xb3261e : 0x7a5233);
+        const g = new PIXI.Graphics(); g.beginFill(0xb08a5c).drawRect(58, y + 47, W - 182, 5).endFill().beginFill(0xe2a93b).drawRect(58, y + 47, (W - 182) * Math.min(1, n / sim.stockMax), 5).endFill(); f.addChild(g); const b = this.bouton(f, n ? 'vert' : 'gris', W - 106, y + 8, 98, 44, () => (sim.vendre(k) ? 0 : this.jeu.son('non'))); this.icone(b.dedans, 'I_GoldCoin', 19, 20, 23); this.txt(b.dedans, '+' + fmt(v), 34, 20, 17, ENCRE, { max: 58 });
       });
-      const b = this.bouton(p, tot ? 'jaune' : 'gris', 8, 254, W, 48, () => { let v = 0; for (const k in sim.res) v += sim.vendre(k); if (!v) this.jeu.son('non'); }); this.txt(b.dedans, 'Tout vendre  +' + fmt(tot), W / 2, 22, 19, ENCRE, { ax: 0.5 }); this.txt(p, 'Réserve pleine : le surplus est vendu tout seul.', L / 2, 315, 12.5, 0xe9cfa4, { ax: 0.5, gras: false });
+      const b = this.bouton(p, tot ? 'jaune' : 'gris', 8, vis + 56, W, 48, () => { let v = 0; for (const k in sim.res) v += sim.vendre(k); if (!v) this.jeu.son('non'); }); this.txt(b.dedans, 'Tout vendre  +' + fmt(tot), W / 2, 22, 19, ENCRE, { ax: 0.5 }); this.txt(p, 'Réserve pleine : le surplus est vendu tout seul.', L / 2, vis + 117, 12.5, 0xe9cfa4, { ax: 0.5 });
+    }
+    // Un seul écran pour tout suivre : aventure (tutoriel compris), missions du jour, de la semaine, carnet
+    _quetes(sim, c) {
+      const O = this.ongletQ, pr = sim.pretes(), h = Math.min(430, this.H - 150), p = this._panneau(c, 'Quêtes', 'I_Scroll', h), L = this.L - 8, T = [['aventure', 'Aventure'], ['jour', 'Jour'], ['semaine', 'Semaine'], ['carnet', 'Carnet']], w = (L - 16 - 12) / 4;
+      T.forEach(([k, t], i) => { const b = this.bouton(p, O === k ? 'jaune' : 'beige', 8 + i * (w + 4), 50, w, 38, () => { this.ongletQ = k; this.defil.liste = 0; this.jeu.son('clic'); }, { txt: t, t: 14 }); if (pr[k]) { const g = new PIXI.Graphics(); g.beginFill(ENCRE).drawRect(w - 13, -3, 13, 13).endFill().beginFill(0xe0503a).drawRect(w - 11, -1, 9, 9).endFill(); b.addChild(g); } });
+      const y0 = 94, H = h - y0 - 8, rang = (f, W, y, ic, txt, val, but, or, fait, tap) => { // une mission : icône, texte, jauge, récompense
+        const ok = val >= but && !fait; this.cadre(f, 'beige', 0, y, W, 61); this.icone(f, ic, 26, y + 28, 32); this.txt(f, txt, 50, y + 19, 15.5, ENCRE, { max: W - 166 }); const g = new PIXI.Graphics(), l = W - 236; g.beginFill(0xb08a5c).drawRect(50, y + 39, l, 7).endFill().beginFill(ok || fait ? 0x5aa845 : 0xe2a93b).drawRect(50, y + 39, l * Math.min(1, val / but), 7).endFill(); f.addChild(g); this.txt(f, fmt(val) + '/' + fmt(but), 56 + l, y + 42, 13, 0x7a5233, { max: 62 });
+        const b = this.bouton(f, ok ? 'vert' : 'gris', W - 106, y + 8, 98, 44, () => (ok ? tap() : this.jeu.son('non'))); if (fait) this.txt(b.dedans, 'Reçu', 49, 20, 15, 0x5b5148, { ax: 0.5 }); else { this.icone(b.dedans, 'I_GoldCoin', 19, 20, 23); this.txt(b.dedans, fmt(or), 34, 20, 17, ENCRE, { max: 58 }); }
+      };
+      if (O === 'aventure') {
+        const q = sim.queteCourante(), n = sim.quete, tuto = n < BYK.TUTO, suite = BYK.QUETES.slice(n + 1, n + 5), [f, W] = this._liste(p, y0, H, 1, 100 + suite.length * 40); this.txt(f, q ? (tuto ? 'Tutoriel ' + (n + 1) + '/' + BYK.TUTO : 'Étape ' + (n + 1 - BYK.TUTO) + '/' + (BYK.QUETES.length - BYK.TUTO)) : 'Aventure terminée, bravo !', 4, 11, 15, CREME);
+        if (q) rang(f, W, 24, 'I_Scroll', q.txt, q.val, q.but, q.or, false, () => sim.reclamerQuete()); if (suite.length) this.txt(f, 'Ensuite', 4, 98, 13, 0xe9cfa4); suite.forEach((a, i) => { this.cadre(f, 'gris', 0, 110 + i * 40, W, 36).alpha = 0.8; this.txt(f, a.txt, 14, 126 + i * 40, 14, 0x4a4038, { max: W - 90 }); this.icone(f, 'I_GoldCoin', W - 58, 126 + i * 40, 17); this.txt(f, fmt(a.or), W - 46, 126 + i * 40, 13, 0x4a4038, { max: 40 }); });
+      } else if (O === 'jour' || O === 'semaine') {
+        const jour = O === 'jour', l = jour ? sim.jour.l : sim.semaine.l, IM = { tues: 'I_Bone', ramasses: 'I_Chest02', poses: 'v_grass', vagues: IC.appat, ventes: 'I_GoldCoin', ameliorations: 'S_Bow10' }, [f, W] = this._liste(p, y0, H, 1, 24 + (l.length + (jour ? 1 : 0)) * 66); let y = 0;
+        if (jour) { rang(f, W, 0, 'I_Chest01', 'Coffre du jour', 1, 1, sim.coffre(), sim.jour.coffre, () => { sim.ouvrirCoffre(); }); y = 66; }
+        for (const m of l) { rang(f, W, y, IM[m.k], BYK.MISSIONS.find((q) => q[0] === m.k)[1].replace('#', fmt(m.but)), sim.avance(m), m.but, m.or, m.pris, () => sim.reclamerMission(m)); y += 66; }
+        const d = new Date(), min = 1440 - d.getHours() * 60 - d.getMinutes(), jr = (7 - d.getDay()) % 7; this.txt(f, jour || !jr ? 'Nouvelles missions dans ' + (min >= 60 ? Math.floor(min / 60) + ' h' : min + ' min') : 'Nouvelles missions dans ' + (jr + 1) + ' jours', W / 2, y + 10, 13, 0xe9cfa4, { ax: 0.5 });
+      } else {
+        const V = Object.entries(BYK.VOISINS).filter(([id, v]) => { const q = BYK.ITEMS[v.vig].bio, r = BYK.ITEMS[v.trio || v.de[0]].bio; return sim.carnet[id] || ((!q || sim.biomes[q]) && (!r || sim.biomes[r])); }).sort((a, b) => (sim.carnet[b[0]] || 0) - (sim.carnet[a[0]] || 0)), M = Object.keys(BYK.ENNEMIS), hl = 48, [f, W] = this._liste(p, y0, H, 1, 52 + (V.length + M.length) * hl);
+        this.txt(f, 'Voisinages ' + Object.keys(sim.carnet).length + '/' + Object.keys(BYK.VOISINS).length, 4, 11, 15, CREME); const l = (y, ic, n, d, vu, dr) => { this.cadre(f, vu ? 'beige' : 'gris', 0, y, W, hl - 4); const i = this.icone(f, ic, 26, y + 21, 34); if (!vu) { i.tint = 0x4a4038; i.alpha = 0.6; } this.txt(f, n, 50, y + 13, 15, vu ? ENCRE : 0x4a4038); this.txt(f, d, 50, y + 29, 12.5, vu ? 0x7a5233 : 0x4a4038, { max: W - 60 }); if (dr) this.txt(f, dr, W - 12, y + 20, 15, ENCRE, { ax: 1 }); };
+        const nom = (k) => BYK.ITEMS[k].nom.toLowerCase(); V.forEach(([id, v], i) => l(24 + i * hl, 'v_' + v.vig, sim.carnet[id] ? v.nom : '???', sim.carnet[id] ? (v.trio ? '3 x ' + nom(v.trio) : v.de.map(nom).slice(0, 1) + ' + ' + v.pres.map(nom).slice(0, 2).join(' ou ')) + ' : ' + v.desc : v.trio ? 'Trois fois le même, côte à côte' : 'Un bon voisin pour : ' + nom(v.de[0]), sim.carnet[id]));
+        const y = 24 + V.length * hl; this.txt(f, 'Monstres', 4, y + 13, 15, CREME); const NM = { minion: 'Squelette', rogue: 'Voleur', warrior: 'Guerrier', mage: 'Mage' }; M.forEach((k, i) => { const vu = sim.vus[k] !== undefined; l(y + 28 + i * hl, 'v_m_' + k, vu ? NM[k] : '???', vu ? 'Vaincus' : 'Sort des nids de niveau ' + BYK.ENNEMIS[k].n, vu, vu ? fmt(sim.vus[k]) : ''); });
+      }
+    }
+    _ruine(sim, c, d) {
+      const r = sim.ruine(d.x, d.z); if (!r) { this.fermer(true); return; } const B = r.biome && BYK.BIOMES[r.biome], p = this._panneau(c, 'Tour abandonnée', 'v_ruine', 196), W = this.L - 24, ok = sim.accessible(r) && !sim.siege; this.cadre(p, 'beige', 8, 52, W, 74); this.icone(p, B ? 'v_' + B.vig : 'I_GoldCoin', 38, 86, B ? 48 : 34);
+      this.txt(p, r.garde + ' gardiens de niveau ' + r.niv, 72, 74, 15.5, ENCRE, { max: W - 76 }); this.txt(p, B ? 'À gagner : la tour et le biome ' + B.nom : 'À gagner : la tour et un trésor', 72, 96, 14, 0x7a5233, { max: W - 76 }); this.txt(p, 'Tous tes soldats partent au combat.', 72, 113, 12.5, 0x7a5233, { max: W - 76 });
+      this.bouton(p, ok ? 'rouge' : 'gris', 8, 134, W, 52, () => { if (sim.envahir(r.x, r.z)) this.fermer(true); else this.jeu.son('non'); }, { txt: ok ? 'Envahir !' : sim.siege ? 'Un combat est déjà en cours' : 'Pose une tuile à côté d’abord', t: ok ? 21 : 16, c: ok ? CREME : 0x5b5148 });
     }
     _royaume(sim, c) {
-      const h = Math.min(438, this.H - 150), p = this._panneau(c, 'Royaume', 'S_Bow10', h), hl = 74, K = Object.keys(BYK.AMELIOS), [f, W] = this._liste(p, 52, h - 60, K.length + 1, hl);
+      const h = Math.min(438, this.H - 150), p = this._panneau(c, 'Royaume', 'S_Bow10', h), hl = 74, K = Object.keys(BYK.AMELIOS).filter((k) => !BYK.AMELIOS[k].bio || sim.biomes[BYK.AMELIOS[k].bio]), [f, W] = this._liste(p, 52, h - 60, K.length + 1, hl);
       const ligne = (j, ic, nom, desc, cout, tap, max) => { const y = j * hl; this.cadre(f, 'beige', 0, y, W, hl - 5); this.cadre(f, 'beige_creux', 8, y + 8, 52, 52); this.icone(f, ic, 34, y + 33, ic[0] === 'v' ? 46 : 34); this.txt(f, nom, 68, y + 19, 16, ENCRE, { max: W - 208 }); this.txt(f, desc, 68, y + 31, 12.5, 0x7a5233, { large: W - 206, ay: 0, gras: false }); const ok = !max && sim.coutOk(cout), b = this.bouton(f, max ? 'gris' : ok ? 'vert' : 'gris', W - 134, y + 11, 126, 46, () => { if (max || !tap()) this.jeu.son('non'); }); if (max) this.txt(b.dedans, 'Max', 63, 21, 16, 0x5b5148, { ax: 0.5 }); else this.cout(b.dedans, cout, 63, 21, { max: 114, t: 14 }); };
       const n = sim.chateau, S = BYK.CHATEAU[n]; ligne(0, 'v_castle' + n, 'Château niv. ' + n, S ? 'Réserve +' + (S.stock - BYK.CHATEAU[n - 1].stock) + ', prix +' + Math.round((S.prix / BYK.CHATEAU[n - 1].prix - 1) * 100) + '\u00a0%' : 'Il domine la plaine', S && S.cout, () => sim.ameliorerChateau(), !S);
       K.forEach((k, j) => { const a = BYK.AMELIOS[k], ct = sim.coutAmel(k); ligne(j + 1, AMEL[k], a.nom + ' ' + sim.amel[k] + '/' + a.max, a.desc, ct, () => sim.ameliorer(k), !ct); });
     }
-    _appat(sim, c) {
-      const p = this._panneau(c, 'Appât : ' + fmt(sim.appat), IC.appat, 196), L = this.L - 8; this.cadre(p, 'beige', 8, 52, L - 16, 134); const l = [['v_path', 'Chemins, tours et objets attirent. L’herbe, presque pas.'], ['E_Wood02', 'Plus d’appât : des monstres plus nombreux et plus forts.'], ['I_GoldCoin', 'Butin par monstre : +' + Math.round(sim.appat / 1.1) + ' %']]; l.forEach(([i, t], j) => { this.icone(p, i, 32, 78 + j * 41, 30); this.txt(p, t, 56, 78 + j * 41, 14, ENCRE, { large: L - 84, gras: false }); });
-    }
     _fiche(sim, c, q) {
-      const k = q.o || q.t, chateau = k === 'castle', I = chateau ? { nom: 'Château' } : BYK.ITEMS[k], tour = k === 'tower', h = tour ? 258 : chateau ? 130 : 176, vig = chateau ? 'v_castle' + sim.chateau : tour && q.n > 1 ? 'v_tower' + q.n : 'v_' + k, p = this._panneau(c, I.nom + (tour ? ' niv. ' + q.n : ''), vig, h), L = this.L - 8, W = L - 16; let y = 52;
+      const k = q.o || q.t, chateau = k === 'castle', I = chateau ? { nom: 'Château' } : BYK.ITEMS[k], tour = k === 'tower', nid = k === 'nest', liens = (q.o && q.liens) || [], hv = liens.length * 24 + (liens.length ? 8 : 0), h = (tour || nid ? 258 : chateau ? 130 : 176) + hv, vig = chateau ? 'v_castle' + sim.chateau : tour && q.n > 1 ? 'v_tower' + q.n : 'v_' + k, p = this._panneau(c, I.nom + (tour || nid ? ' niv. ' + q.n : ''), vig, h), L = this.L - 8, W = L - 16; let y = 52;
       if (chateau) { this.cadre(p, 'beige', 8, y, W, 68); this.txt(p, 'Le cœur du royaume. Les monstres viennent y voler tes ressources.', 20, y + 32, 14, ENCRE, { large: W - 160, gras: false }); this.bouton(p, 'jaune', L - 140, y + 12, 122, 44, () => this.ouvrir('royaume'), { txt: 'Améliorer', t: 16 }); return; }
-      if (tour) {
+      if (hv) { this.cadre(p, 'blanc_creux', 8, y, W, hv - 2); liens.forEach((id, i) => { const v = BYK.VOISINS[id]; this.icone(p, 'v_' + v.vig, 26, y + 15 + i * 24, 22); this.txt(p, v.nom + ' : ' + v.desc, 44, y + 15 + i * 24, 14, 0x2f7a3c, { max: W - 50 }); }); y += hv + 4; }
+      if (nid) {
+        const T = BYK.NIDS[q.n - 1], N = BYK.NIDS[q.n], nb = (v) => 'x' + String(v).replace('.', ','); this.cadre(p, 'beige', 8, y, W, 72); [['Force', nb(T.f), N && nb(N.f)], ['Butin', nb(T.or), N && nb(N.or)]].forEach(([t, a, b], i) => { const x = 8 + W * (i ? 0.38 : 0.13); this.txt(p, t, x, y + 16, 13, 0x7a5233, { ax: 0.5 }); this.txt(p, a, x, y + 34, 18, ENCRE, { ax: 0.5 }); if (b) this.txt(p, '> ' + b, x, y + 54, 14, 0x2f8a3c, { ax: 0.5 }); }); this.txt(p, q.suiv ? 'Relié au château : butin +50 %, mais ils viennent voler.' : 'Sans chemin, les monstres restent ici. Relié : butin +50 %, mais ils volent.', 8 + W * 0.54, y + 35, 12.5, 0x7a5233, { large: W * 0.44 }); y += 78;
+        const ok = N && sim.coutOk(N.cout), b = this.bouton(p, ok ? 'vert' : 'gris', 8, y, W, 50, () => { if (!N || !sim.ameliorerNid(q.x, q.z)) this.jeu.son('non'); }); if (N) { this.txt(b.dedans, 'Améliorer', W * 0.26, 23, 18, ENCRE, { ax: 0.5 }); this.cout(b.dedans, N.cout, W * 0.7, 23, { t: 16 }); } else this.txt(b.dedans, 'Niveau maximum', W / 2, 23, 17, 0x5b5148, { ax: 0.5 }); y += 56;
+      } else if (tour) {
         const T = BYK.TOURS[q.n - 1], N = BYK.TOURS[q.n]; this.cadre(p, 'beige', 8, y, W, 72); const l = [['Soldats', T.soldats, N && N.soldats], ['Vitesse', T.vitesse, N && N.vitesse], ['Réserve', T.stock, N && N.stock], ['Rayon', T.rayon, N && N.rayon]], w = W / 4; l.forEach(([t, a, b], i) => { this.txt(p, t, 8 + w * (i + 0.5), y + 16, 13, 0x7a5233, { ax: 0.5, gras: false }); const n = (v) => String(v).replace('.', ','); this.txt(p, n(a), 8 + w * (i + 0.5), y + 34, 18, ENCRE, { ax: 0.5 }); if (b) this.txt(p, '> ' + n(b), 8 + w * (i + 0.5), y + 54, 14, 0x2f8a3c, { ax: 0.5 }); }); y += 78;
         const ok = N && sim.coutOk(N.cout), b = this.bouton(p, !N ? 'gris' : ok ? 'vert' : 'gris', 8, y, W, 50, () => { if (!N || !sim.ameliorerTour(q.x, q.z)) this.jeu.son('non'); }); if (N) { this.txt(b.dedans, 'Améliorer', W * 0.26, 23, 18, ENCRE, { ax: 0.5 }); this.cout(b.dedans, N.cout, W * 0.7, 23, { t: 16 }); } else this.txt(b.dedans, 'Niveau maximum', W / 2, 23, 17, 0x5b5148, { ax: 0.5 }); y += 56;
-      } else { this.cadre(p, 'beige', 8, y, W, 48); this.txt(p, I.desc + (I.appat ? '. Appât +' + String(I.appat).replace('.', ',') : ''), 20, y + 22, 14.5, ENCRE, { max: W - 24, gras: false }); y += 54; }
+      } else { this.cadre(p, 'beige', 8, y, W, 48); this.txt(p, I.desc, 20, y + 22, 14.5, ENCRE, { max: W - 24, gras: false }); y += 54; }
       const w = (W - 12) / 3, act = [['bleu', 'Déplacer', () => this.deplacer(q)], ['beige', 'Ranger', () => this.jeu.retirer(q, 'ranger')], ['rouge', 'Vendre ' + fmt(sim.valeur(k, q.n)), () => this.jeu.retirer(q, 'vendre')]]; act.forEach(([co, t, f], i) => this.bouton(p, !q.o && !i ? 'gris' : co, 8 + i * (w + 6), y, w, 56, !q.o && !i ? () => this.jeu.son('non') : f, { txt: t, t: 16, c: co === 'beige' ? ENCRE : !q.o && !i ? 0x5b5148 : CREME }));
     }
     deplacer(q) { this.fermer(true); this.jeu.son('clic'); this.mode = { type: 'depl', k: q.o, x: q.x, z: q.z }; }
@@ -816,13 +1014,13 @@ if (!globalThis.BYK.lot2) { globalThis.BYK.lot2 = true;
       this.bouton(p, 'rouge', 8, 226, W, 46, () => { if (this.confirme) this.jeu.recommencer(); else this.confirme = true; }, { txt: this.confirme ? 'Tout effacer ? Touche encore' : 'Recommencer à zéro', t: 16, c: CREME }); const m = Math.floor(sim.temps / 60); this.txt(p, 'Temps de jeu : ' + (m >= 60 ? Math.floor(m / 60) + ' h ' : '') + (m % 60) + ' min', this.L / 2 - 4, 293, 13, 0xe9cfa4, { ax: 0.5, gras: false });
     }
     _retour(sim, c) {
-      const g = sim.horsLigne; if (!g) { this.fermer(true); return; } const h = 218, p = this._panneau(c, 'Bon retour !', 'I_Clock', h), W = this.L - 24, m = Math.floor(g.duree / 60); this.cadre(p, 'beige', 8, 52, W, 96); this.txt(p, 'Tes soldats ont travaillé ' + (m >= 60 ? Math.floor(m / 60) + ' h ' + (m % 60 ? (m % 60) + ' min' : '') : m + ' min') + (g.duree >= BYK.CFG.horsLigneMax ? ' (maximum)' : ''), 8 + W / 2, 76, 14, ENCRE, { ax: 0.5, max: W - 20, gras: false }); this.icone(p, 'I_GoldCoin', 8 + W / 2 - 44, 114, 38); this.txt(p, '+' + fmt(g.coins), 8 + W / 2 - 18, 113, 26); this.bouton(p, 'jaune', 8, 156, W, 52, () => { sim.encaisserHorsLigne(); this.jeu.son('quete'); this.fermer(true); this.jeu.sauver(); }, { txt: 'Encaisser', t: 20 });
+      const g = sim.horsLigne; if (!g) { this.fermer(true); return; } const h = 218, bilan = g.tues > 0, p = this._panneau(c, 'Bon retour !', 'I_Clock', h), W = this.L - 24, m = Math.floor(g.duree / 60); this.cadre(p, 'beige', 8, 52, W, 96); this.txt(p, 'Tes soldats ont travaillé ' + (m >= 60 ? Math.floor(m / 60) + ' h ' + (m % 60 ? (m % 60) + ' min' : '') : m + ' min') + (g.duree >= BYK.CFG.horsLigneMax ? ' (maximum)' : ''), 8 + W / 2, 76, 14, ENCRE, { ax: 0.5, max: W - 20, gras: false }); const cx = bilan ? 8 + W * 0.28 : 8 + W / 2; this.icone(p, 'I_GoldCoin', cx - 34, 114, 34); this.txt(p, '+' + fmt(g.coins), cx - 12, 113, 22, ENCRE, { max: W * 0.28 }); if (bilan) { this.icone(p, 'I_Bone', 8 + W * 0.66 - 24, 114, 30); this.txt(p, fmt(g.tues) + ' vaincus', 8 + W * 0.66, 113, 17, ENCRE, { max: W * 0.32 }); } this.bouton(p, 'jaune', 8, 156, W, 52, () => { sim.encaisserHorsLigne(); this.jeu.son('quete'); this.fermer(true); this.jeu.sauver(); }, { txt: 'Encaisser', t: 20 });
     }
 
     // ---------- Retours visuels ----------
     flot(x, y, z, s, coul = 0xffffff, t = 17, vie = 0.9) { if (this.flots.length > 26) return; const b = new PIXI.BitmapText(s, { fontName: 'flot', fontSize: t, tint: coul }); b.anchor.set(0.5); this.cFlot.addChild(b); this.flots.push({ b, x, y, z, age: 0, vie }); }
     vol(k, x, y, z) { if (this.vols.length > 14) return; const s = this.icone(this.cFlot, this.ic(k), 0, 0, 20); const p = this.jeu.rendu.projeter(x, y, z); this.vols.push({ s, k, x0: p.u * this.W, y0: p.v * this.H, age: 0, c: (Math.random() - 0.5) * 90 }); }
-    cibleVol(k) { const X = this.X + 8, y = this.haut + 8; return k === 'coin' ? { x: X + 20, y: y + 18 } : { x: X + { food: 0, wood: 1, iron: 2 }[k] * 82 + 15, y: y + 56 }; }
+    cibleVol(k) { if (k !== 'coin' && this.posRes && this.posRes[k]) return this.posRes[k]; return { x: this.X + 28, y: this.haut + 26 }; }
     bandeau(t, d, ic) { this.bandeaux.push({ t, d, ic, age: 0 }); if (this.bandeaux.length > 3) this.bandeaux.splice(1, 1); }
     _retours(dt) {
       this.flots = this.flots.filter((f) => { f.age += dt; const p = this.jeu.rendu.projeter(f.x, f.y + f.age * 0.45, f.z), k = f.age / f.vie; f.b.position.set(p.u * this.W, p.v * this.H); f.b.scale.set(k < 0.15 ? 0.6 + k * 3 : 1.05 - (k - 0.15) * 0.1); f.b.alpha = k > 0.7 ? (1 - k) / 0.3 : 1; if (k >= 1) { f.b.destroy(); return false; } return true; });
@@ -830,7 +1028,7 @@ if (!globalThis.BYK.lot2) { globalThis.BYK.lot2 = true;
       const b = this.bandeaux[0], c = this.cBandeau; if (b) { if (!b.fait) { b.fait = true; this._vide(c); const w = Math.min(330, this.L - 40), x = this.W / 2 - w / 2; this.cadre(c, 'brun', x, 0, w, 66); this.cadre(c, 'beige', x + 5, 5, w - 10, 54); this.icone(c, b.ic, x + 36, 31, 40); this.txt(c, b.t, x + 64, 21, 20, ENCRE, { max: w - 80 }); this.txt(c, b.d, x + 64, 42, 13.5, 0x7a5233, { max: w - 80, gras: false }); } b.age += dt; const k = b.age, e = k < 0.25 ? 1 - (1 - k / 0.25) ** 3 : k > 2.6 ? 1 - ((k - 2.6) / 0.3) ** 2 : 1; c.y = -80 + e * (this.haut + 205); if (k > 2.9) { this._vide(c); this.bandeaux.shift(); } }
     }
     _guide(sim) { // cadre jaune qui pulse sur la prochaine action des premières quêtes
-      const c = this.cGuide, q = sim.queteCourante(); let r = null; if (q && !this.feuille && !this.mode) { if (q.val < q.but) { const k = { 0: 'tower', 1: 'path', 2: 'grass', 6: 'tree' }[sim.quete]; if (k && this.posInv && this.posInv[k]) r = this.posInv[k]; else if (sim.quete === 4 && this.posAppel && sim.cdAppel <= 0) r = this.posAppel; else if (sim.quete === 5 && sim.res.food + sim.res.wood + sim.res.iron > 4) r = this.posNav && this.posNav[0]; else if (sim.quete === 6 && sim.coins >= sim.prix('tree')) r = this.posNav && this.posNav[1]; } }
+      const c = this.cGuide, q = sim.queteCourante(); let r = null; if (q && !this.feuille && !this.mode) { if (q.val < q.but && sim.quete < BYK.TUTO) { const k = { 0: 'tower', 1: 'nest', 2: 'grass', 5: 'tree', 7: 'path' }[sim.quete]; if (k && this.posInv && this.posInv[k]) r = this.posInv[k]; else if (sim.quete === 6 && this.posAppel && sim.cdAppel <= 0) r = this.posAppel; else if (sim.quete === 4 && sim.res.food + sim.res.wood + sim.res.iron > 2) r = this.posNav && this.posNav[1]; else if (k && sim.coins >= sim.prix(k)) r = this.posNav && this.posNav[2]; } }
       if (!this.gCadre) { this.gCadre = new PIXI.Graphics(); c.addChild(this.gCadre); } this.gCadre.clear(); if (r) { const e = 2 + Math.round(2 + Math.sin(this.t * 6) * 2), x = r.x - e, y = r.y - e, w = r.w + e * 2, h = r.h + e * 2; for (const [c2, d] of [[0x3d2616, 0], [0xffd23c, 1.5]]) { const p = 6 - d * 2; this.gCadre.beginFill(c2).drawRect(x + 3, y - 3 + d, w - 6, p).drawRect(x + 3, y + h - 3 + d, w - 6, p).drawRect(x - 3 + d, y + 3, p, h - 6).drawRect(x + w - 3 + d, y + 3, p, h - 6).endFill(); } }
     }
     maj(sim, dt) {
@@ -874,7 +1072,7 @@ if (!globalThis.BYK.lot2) { globalThis.BYK.lot2 = true;
 // Assemble tout : chargement, entrées, sauvegarde, boucle.
 (() => {
   const CLE = () => (globalThis.BYK_TEST ? 'royaume-appat-test' : 'royaume-appat-1');
-  const D = { grass: 'pose', path: 'pose' };
+  const D = Object.fromEntries(Object.keys(BYK.ITEMS).filter((k) => BYK.ITEMS[k].cat === 'tuiles').map((k) => [k, 1]));
   class Jeu {
     constructor(scene) {
       this.scene = scene; this.game = scene.getGame(); this.pret = false; this.input = this.game.getInputManager(); this.vitesse = 1; this.tSave = 0; this.ptr = null; this.pince = null;
@@ -886,15 +1084,15 @@ if (!globalThis.BYK.lot2) { globalThis.BYK.lot2 = true;
       const glb = !globalThis.BYK_PRIMITIFS && this.game.getModel3DManager().getModel('royaume.glb'); this.modeles = glb && glb.scene.children.length > 5 ? (BYK._geo = BYK._geo || BYK.lireModeles(glb)) : BYK.modelesPrimitifs(); this.demarrer();
     }
     demarrer() {
-      let s = null; try { s = JSON.parse(localStorage.getItem(CLE())); } catch (e) { void e; } this.sim = new BYK.Sim(s && s.v === 1 ? s : null); this.rendu = this.rendu || new BYK.Rendu(this.scene, this.modeles); this.rendu.version = -1; this.rendu.libre = false; this.rendu.appliquerPeriode(this.sim.periode, true);
-      if (this.ui) this.ui.base.destroy({ children: true }); this.ui = new BYK.UI(this.scene, this); this.audio = this.audio || new BYK.Son(this.scene); this._ecran(true); if (this.sim.horsLigne) this.ui.ouvrir('retour'); this.pret = true;
+      let s = null; try { s = JSON.parse(localStorage.getItem(CLE())); } catch (e) { void e; } this.sim = new BYK.Sim(s && s.v >= 1 ? s : null); this.rendu = this.rendu || new BYK.Rendu(this.scene, this.modeles); this.rendu.version = -1; this.rendu.libre = false; this.rendu.appliquerPeriode(this.sim.periode, true);
+      if (this.ui) this.ui.base.destroy({ children: true }); this.ui = new BYK.UI(this.scene, this); this.audio = this.audio || new BYK.Son(this.scene); this._ecran(true); if (this.sim.horsLigne) this.ui.ouvrir('retour'); else if (!s) this.ui.ouvrir('quetes'); this.pret = true;
       if (!this._vis) { this._vis = () => { if (document.visibilityState === 'hidden') this.sauver(); }; document.addEventListener('visibilitychange', this._vis); window.addEventListener('pagehide', this._vis); }
     }
     recommencer() { try { localStorage.removeItem(CLE()); } catch (e) { void e; } this.demarrer(); }
     sauver() { if (this.pret) try { localStorage.setItem(CLE(), JSON.stringify(this.sim.exporter())); } catch (e) { void e; } }
     son(n) { if (this.audio) this.audio.jouer(n, this.sim.options.son); }
     musique() { if (this.audio) this.audio.musique(this.sim.periode, this.sim.options.musique); }
-    reclamer() { const p = this.ui.posQuete; if (this.sim.reclamerQuete()) for (let i = 0; i < 8; i++) this.ui.vols.push({ s: this.ui.icone(this.ui.cFlot, 'I_GoldCoin', p.x, p.y, 20), k: 'coin', x0: p.x + p.w - 40, y0: p.y + 14, age: -i * 0.05, c: (Math.random() - 0.5) * 70 }); }
+    pluieOr(x, y, n = 8) { for (let i = 0; i < n; i++) this.ui.vols.push({ s: this.ui.icone(this.ui.cFlot, 'I_GoldCoin', x, y, 20), k: 'coin', x0: x, y0: y, age: -i * 0.05, c: (Math.random() - 0.5) * 90 }); }
     retirer(c, mode) { const { x, z } = c; if (this.sim.retirer(x, z, mode)) { this.ui.fermer(true); this.son(mode === 'vendre' ? 'vente' : 'pose'); } else this.son('non'); }
 
     // Résolution : celle de la fenêtre, densité plafonnée à 2 ; zones sûres de l'iPhone
@@ -927,33 +1125,41 @@ if (!globalThis.BYK.lot2) { globalThis.BYK.lot2 = true;
         if (m.type === 'pose') { if (S.peutPoser(m.k, cx, cz) && S.poser(m.k, cx, cz)) { if (!(S.inv[m.k] > 0)) this.ui.mode = null; } else { const c = S.case(cx, cz); this.son('non'); this.ui.flot(g.x, 0.2, g.z, c && c.o && BYK.ITEMS[m.k].sur === 'vide' ? 'Retire l’objet d’abord' : 'Impossible', 0xff8a70, 15); } }
         else if (S.deplacer(m.x, m.z, cx, cz)) this.ui.mode = null; else if (cx === m.x && cz === m.z) this.ui.mode = null; else { this.son('non'); this.ui.flot(g.x, 0.2, g.z, 'Impossible', 0xff8a70, 15); } return;
       }
+      { const r = S.ruine(cx, cz) || S.ruines.find((q) => q.etat === 1 && (() => { const p = R.projeter(q.x, 0.35, q.z); return Math.hypot(p.u * this.W - x, p.v * this.H - y) < 22; })()); if (r && r.etat === 1) { this.ui.ouvrir('ruine', { x: r.x, z: r.z }); return; } if (r) return; }
       const pres = (px, py, pz) => { const q = R.projeter(px, py, pz); return Math.hypot(q.u * this.W - x, q.v * this.H - y); }; let c = null, d = 24; // les objets au sol ne se touchent pas : ce sont les soldats qui ramassent
       for (const q of S.cases.values()) if (q.o || q.t === 'castle') { const e = pres(q.x, q.o === 'tower' || q.t === 'castle' ? 0.45 : 0.2, q.z); if (e < d) { d = e; c = q; } } c = c || S.case(cx, cz); if (c) this.ui.ouvrir('fiche', { x: c.x, z: c.z });
     }
 
     // ---------- Événements de la simulation : son, particules, textes ----------
     _evenements() {
-      const R = this.rendu, U = this.ui, OR = ['#ffd84a', '#ffb52e', '#fff2a8'], T = { food: ['#e8505b', '#7ccf5a'], wood: ['#b9783f', '#8a5429'], iron: ['#dfe6f2', '#98a4ba'], coin: OR };
+      const R = this.rendu, U = this.ui, OR = ['#ffd84a', '#ffb52e', '#fff2a8'], T = { food: ['#e8505b', '#7ccf5a'], wood: ['#b9783f', '#8a5429'], iron: ['#dfe6f2', '#98a4ba'], champi: ['#e8505b', '#ffffff'], cerise: ['#e0355a', '#ff9fc4'], glace: ['#bfefff', '#ffffff'], coco: ['#8a5a34', '#ffffff'], coin: OR };
       for (const e of this.sim.ev) switch (e.t) {
         case 'pose': R.naitre(e.x, e.z); R.particule(e.x, 0.03, e.z, 14, D[e.k] ? ['#8fd977', '#d9a066', '#ffffff'] : ['#ffffff', '#ffe7a8', '#d8c3a0'], { v: 2, h: 1.1, t: 0.055, vie: 0.5 }); this.son('pose'); this.tSave = Math.min(this.tSave, 1); break;
         case 'retire': R.particule(e.x, 0.05, e.z, 12, ['#d8c3a0', '#ffffff'], { v: 1.6, h: 1.3 }); R.sale = true; this.tSave = Math.min(this.tSave, 1); break;
         case 'vente': U.flot(e.x, 0.3, e.z, '+' + BYK.fmt(e.v), 0xffe066, 20); U.vol('coin', e.x, 0.3, e.z); break;
         case 'achat': this.son('achat'); break; case 'sortie': R.particule(e.x, 0.02, e.z, 3, ['#ffffff'], { v: 0.6, h: 0.5, t: 0.03, vie: 0.35 }); break;
-        case 'porte': R.particule(e.x, 0.05, e.z, 5, ['#8b6cff', '#4a3a86'], { v: 0.7, h: 1.6, t: 0.035, vie: 0.5, g: 2 }); break;
+        case 'porte': R.particule(e.x, 0.05, e.z, 3, ['#8b6cff', '#4a3a86'], { v: 0.7, h: 1.6, t: 0.035, vie: 0.5, g: 2 }); break;
         case 'touche': R.particule(e.x, 0.12, e.z, 3, ['#ffffff', '#ffe08a'], { v: 1.1, h: 1, t: 0.03, vie: 0.28 }); if (e.par === 'soldat') this.son('coup'); break;
-        case 'mort': R.particule(e.x, 0.1, e.z, 9, ['#f4ecd8', '#d9cdb0', '#8f8674'], { v: 1.3, h: 1.7, t: 0.045, vie: 0.6 }); this.son('os'); break;
-        case 'tir': R.particule(e.x + Math.sin(e.a) * 0.3, 0.22, e.z + Math.cos(e.a) * 0.3, e.k === 'ballista' ? 2 : 6, ['#ffffff', '#ffd27a', '#8b8b8b'], { v: 0.9, h: 0.7, t: 0.05, vie: 0.3, g: 1 }); this.son(e.k === 'ballista' ? 'fleche' : 'canon'); break;
-        case 'explosion': R.particule(e.x, 0.06, e.z, 22, ['#ff8a2a', '#ffd04a', '#5b4a45', '#ffffff'], { v: 2.6 * e.r + 0.6, h: 2.1, t: 0.075, vie: 0.6 }); R.secousse = Math.min(1, R.secousse + 0.45); this.son('boum'); break;
+        case 'mort': R.particule(e.x, 0.1, e.z, 6, ['#f4ecd8', '#d9cdb0', '#8f8674'], { v: 1.3, h: 1.7, t: 0.045, vie: 0.6 }); this.son('os'); break;
+        case 'tir': R.particule(e.x + Math.sin(e.a) * 0.3, 0.22, e.z + Math.cos(e.a) * 0.3, e.k === 'ballista' ? 1 : 3, ['#ffffff', '#ffd27a', '#8b8b8b'], { v: 0.9, h: 0.7, t: 0.05, vie: 0.3, g: 1 }); this.son(e.k === 'ballista' ? 'fleche' : 'canon'); break;
+        case 'explosion': R.particule(e.x, 0.06, e.z, 11, ['#ff8a2a', '#ffd04a', '#5b4a45', '#ffffff'], { v: 2.6 * e.r + 0.6, h: 2.1, t: 0.075, vie: 0.6 }); this.son('boum'); break;
         case 'piques': R.particule(e.x, 0.1, e.z, 5, ['#dfe6f2', '#ffffff'], { v: 0.9, h: 1.2, t: 0.03, vie: 0.3 }); break;
         case 'pousse': R.particule(e.x, 0.03, e.z, 3, T[e.k], { v: 0.5, h: 1, t: 0.03, vie: 0.4 }); break;
         case 'ramasse': R.particule(e.x, 0.1, e.z, 3, T[e.k], { v: 0.5, h: 1.2, t: 0.03, vie: 0.35 }); break;
-        case 'appel': U.bandeau('Ils arrivent !', e.n + ' monstres, butin +50 %', 'I_C_RawMeat'); this.son('appel'); for (const p of this.sim.portes) R.particule(p.x, 0.05, p.z, 26, ['#8b6cff', '#ff6b57', '#ffffff'], { v: 1.6, h: 2.8, t: 0.06, vie: 0.9 }); R.secousse = Math.min(1, R.secousse + 0.4); break;
-        case 'gain': U.vol(e.k, e.x, 0.45, e.z); if (e.k === 'coin') { U.flot(e.x, 0.62, e.z, '+' + BYK.fmt(e.n), 0xffe066, 16); this.son('piece'); } else this.son({ food: 'miam', wood: 'bois', iron: 'fer' }[e.k]); break;
+        case 'appel': U.bandeau('Ils arrivent !', e.n + ' monstres, butin +50 %', 'I_C_RawMeat'); this.son('appel'); for (const p of this.sim.nids) R.particule(p.x, 0.05, p.z, 14, ['#8b6cff', '#ff6b57', '#ffffff'], { v: 1.6, h: 2.8, t: 0.06, vie: 0.9 }); break;
+        case 'gain': if (BYK.CFG.prix[e.k] > 6) U.rare = e.k; U.vol(e.k, e.x, 0.45, e.z); if (e.k === 'coin') { U.flot(e.x, 0.62, e.z, '+' + BYK.fmt(e.n), 0xffe066, 16); this.son('piece'); } else this.son({ food: 'miam', wood: 'bois', iron: 'fer' }[e.k] || 'miam'); break;
         case 'vol': if (e.n > 0) { U.flot(e.x, 0.5, e.z, 'Vol ! -' + BYK.fmt(e.n), 0xff7a66, 18, 1.4); this.son('vol'); R.particule(e.x, 0.15, e.z, 8, ['#ff6b57', '#7a2f2a'], { v: 1.2, h: 1.4 }); } break;
         case 'ko': R.particule(e.x, 0.12, e.z, 9, ['#7fb0ff', '#ffffff'], { v: 1, h: 1.6 }); break;
         case 'niveau': R.naitre(e.x, e.z); R.particule(e.x, 0.5, e.z, 46, ['#ffd84a', '#ff7ab0', '#6fd3ff', '#8fe37a', '#ffffff'], { v: 2.2, h: 3.4, t: 0.06, vie: 1.1, g: 4.5 }); U.flot(e.x, 0.9, e.z, 'Niveau ' + e.n + ' !', 0xffe066, 24, 1.5); this.son('niveau'); this.tSave = 1; break;
         case 'amel': this.son('niveau'); break; case 'marche': this.son('vente'); { for (let i = 0; i < 6; i++) this.ui.vols.push({ s: this.ui.icone(this.ui.cFlot, 'I_GoldCoin', 0, 0, 20), k: 'coin', x0: this.W / 2 + (Math.random() - 0.5) * 120, y0: this.H - 200, age: -i * 0.04, c: (Math.random() - 0.5) * 90 }); } break;
-        case 'quete': this.son('quete'); break;
+        case 'quete': this.son('quete'); this.pluieOr(this.W / 2, this.H - 260); this.tSave = Math.min(this.tSave, 1); break;
+        case 'etape': { const q = this.sim.queteCourante(); U.bandeau(e.n >= BYK.TUTO ? 'Tutoriel terminé !' : 'Bien joué ! +' + e.or, (e.n >= BYK.TUTO ? 'La suite est dans Quêtes' : q.txt), 'I_Scroll'); break; }
+        case 'lien': R.particule(e.x, 0.15, e.z, 10, ['#ffd84a', '#ffffff'], { v: 0.9, h: 1.8, t: 0.04, vie: 0.7, g: 2.5 }); break;
+        case 'voisinage': { const v = BYK.VOISINS[e.id]; U.bandeau('Voisinage : ' + v.nom + ' ! +' + BYK.fmt(e.v), v.desc, 'v_' + v.vig); R.particule(e.x, 0.15, e.z, 26, ['#ffd84a', '#8fe37a', '#ffffff'], { v: 1.4, h: 2.6, t: 0.05, vie: 0.9, g: 3 }); this.son('niveau'); break; }
+        case 'reperee': U.bandeau('Tour abandonnée !', e.biome ? 'Un biome inconnu : ' + BYK.BIOMES[e.biome].nom : 'Envahis-la pour la garder', 'v_ruine'); R.particule(e.x, 0.3, e.z, 14, ['#ffffff', '#cfd3e0'], { v: 1.2, h: 1.6, t: 0.05, vie: 0.8 }); this.son('periode'); break;
+        case 'siege': U.bandeau('À l’attaque !', e.n + ' gardiens à vaincre', 'S_Bow10'); this.son('appel'); break;
+        case 'prise': R.naitre(e.x, e.z); R.particule(e.x, 0.5, e.z, 46, ['#ffd84a', '#ff7ab0', '#6fd3ff', '#8fe37a', '#ffffff'], { v: 2.2, h: 3.4, t: 0.06, vie: 1.1, g: 4.5 }); U.bandeau('Tour conquise !', e.biome ? 'Biome ' + BYK.BIOMES[e.biome].nom + ' en vente en boutique' : 'Trésor : +' + BYK.fmt(e.v), e.biome ? 'v_' + BYK.BIOMES[e.biome].vig : 'v_tower'); this.son('niveau'); this.tSave = 1; break;
+        case 'biome': U.bandeau('Biome ' + BYK.BIOMES[e.b].nom + ' !', '5 tuiles offertes, nouveaux objets en vente', 'v_' + BYK.BIOMES[e.b].vig); this.son('niveau'); this.tSave = 1; break;
         case 'periode': R.appliquerPeriode(e.p); { const P = BYK.PERIODES[e.p]; U.bandeau(P.nom, P.desc, { calme: 'S_Light02', pluie: 'S_Water01', nuit: 'S_Light03', cerisiers: 'I_C_Cherry', famine: 'I_Bone' }[e.p]); } this.son('periode'); break;
       }
       this.sim.ev.length = 0;
@@ -961,7 +1167,7 @@ if (!globalThis.BYK.lot2) { globalThis.BYK.lot2 = true;
     image() {
       if (!this.pret) return; const dt = Math.min(0.1, this.scene.getElapsedTime() / 1000); this._ecran(); this.audio.t += dt; this._entrees(dt); if (!this.pret) return; const S = this.sim, U = this.ui;
       let r = dt * this.vitesse; while (r > 1e-6) { S.tick(Math.min(r, 0.05)); r -= 0.05; } this._evenements(); if (this.input.anyMouseButtonPressed() || this.input.getAllTouchIdentifiers().length) this.touche = true; if (this.touche) this.musique();
-      let vue = null; const m = U.mode; if (m) { const sg = m.k + S.version; if (sg !== this.casesSig) { this.casesSig = sg; this.cases = S.casesValides(m.k); } vue = { cases: this.cases, vide: BYK.ITEMS[m.k].sur === 'vide' }; if (m.type === 'depl') vue.sel = m; } else if (U.fiche) { const c = S.case(U.fiche.x, U.fiche.z); if (c) { vue = { sel: c }; const ry = c.o === 'tower' ? BYK.TOURS[c.n - 1].rayon : BYK.ARMES[c.o] && BYK.ARMES[c.o].rayon; if (ry) vue.rayon = { x: c.x, z: c.z, r: ry }; } }
+      let vue = null; const m = U.mode; if (m) { const sg = m.k + S.version; if (sg !== this.casesSig) { this.casesSig = sg; this.cases = S.casesValides(m.k).map(([x, z]) => [x, z, BYK.ITEMS[m.k].sur === 'sol' && S.lierait(m.k, x, z)]); } vue = { cases: this.cases, vide: BYK.ITEMS[m.k].sur === 'vide' }; if (m.type === 'depl') vue.sel = m; } else if (U.fiche) { const c = S.case(U.fiche.x, U.fiche.z); if (!c) vue = { sel: U.fiche }; if (c) { vue = { sel: c }; const ry = c.o === 'tower' ? BYK.TOURS[c.n - 1].rayon : BYK.ARMES[c.o] && BYK.ARMES[c.o].rayon; if (ry) vue.rayon = { x: c.x, z: c.z, r: ry }; } }
       this.rendu.maj(S, dt, vue); U.maj(S, dt); this.tSave = (this.tSave ?? 8) - dt; if (this.tSave <= 0) { this.tSave = 8; this.sauver(); }
     }
   }
@@ -977,7 +1183,7 @@ gdjs.RoyaumeCode.eventsList0 = function(runtimeScene) {
 {
 
 
-gdjs.RoyaumeCode.userFunc0x9b6068(runtimeScene);
+gdjs.RoyaumeCode.userFunc0x99c260(runtimeScene);
 
 }
 
@@ -985,7 +1191,7 @@ gdjs.RoyaumeCode.userFunc0x9b6068(runtimeScene);
 {
 
 
-gdjs.RoyaumeCode.userFunc0x94cbd0(runtimeScene);
+gdjs.RoyaumeCode.userFunc0x915160(runtimeScene);
 
 }
 
@@ -993,7 +1199,7 @@ gdjs.RoyaumeCode.userFunc0x94cbd0(runtimeScene);
 {
 
 
-gdjs.RoyaumeCode.userFunc0x954428(runtimeScene);
+gdjs.RoyaumeCode.userFunc0x913830(runtimeScene);
 
 }
 
