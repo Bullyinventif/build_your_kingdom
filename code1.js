@@ -4,10 +4,10 @@ gdjs.RoyaumeCode.idToCallbackMap = new Map();
 gdjs.RoyaumeCode.GDModelesObjects1= [];
 
 
-gdjs.RoyaumeCode.userFunc0x964a60 = function GDJSInlineCode(runtimeScene) {
+gdjs.RoyaumeCode.userFunc0x9b1d30 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // Généré par tools/injecter.mjs à partir de src/ : ne pas modifier ici.
-if (globalThis.__BYK_V !== 'my94onfg') { globalThis.__BYK_V = 'my94onfg'; globalThis.BYK = {}; }
+if (globalThis.__BYK_V !== 'my9x09pl') { globalThis.__BYK_V = 'my9x09pl'; globalThis.BYK = {}; }
 if (!globalThis.BYK.lot0) { globalThis.BYK.lot0 = true;
 // ==== src/01-regles.js ====
 // Royaume Appât : règles et équilibrage. Aucune dépendance au moteur, testable avec Node (tools/simuler.mjs).
@@ -400,7 +400,7 @@ BYK.QUETES = [
 
 }
 };
-gdjs.RoyaumeCode.userFunc0x9c7ab8 = function GDJSInlineCode(runtimeScene) {
+gdjs.RoyaumeCode.userFunc0x96d0c8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // Généré par tools/injecter.mjs à partir de src/ : ne pas modifier ici.
 if (!globalThis.BYK.lot1) { globalThis.BYK.lot1 = true;
@@ -673,7 +673,7 @@ if (!globalThis.BYK.lot1) { globalThis.BYK.lot1 = true;
 
 }
 };
-gdjs.RoyaumeCode.userFunc0x95a890 = function GDJSInlineCode(runtimeScene) {
+gdjs.RoyaumeCode.userFunc0x9197e8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // Généré par tools/injecter.mjs à partir de src/ : ne pas modifier ici.
 if (!globalThis.BYK.lot2) { globalThis.BYK.lot2 = true;
@@ -731,30 +731,30 @@ if (!globalThis.BYK.lot2) { globalThis.BYK.lot2 = true;
       if (this.zQuete && !this.zQuete.destroyed && qf) this.zQuete.y = this.haut + 84 + Math.sin(this.t * 5) * 2;
     }
     _barre(sim) {
-      const tuile = (k) => BYK.ITEMS[k].sur === 'vide', inv = Object.keys(BYK.ITEMS).filter((k) => tuile(k) || sim.inv[k] > 0), m = this.mode, /* herbe et chemin toujours là : sans stock, on les paie en posant */ appel = sim.quete >= 4 && sim.portes.length > 0, cd = Math.ceil(sim.cdAppel), sig = inv.map((k) => k + (sim.inv[k] > 0 ? sim.inv[k] : '$' + sim.prix(k) + (sim.coins >= sim.prix(k)))).join() + (m ? m.type + m.k + sim.prix(m.k) : '') + (appel ? 'A' + cd + '/' + sim.tailleVague() : '') + (this.feuille ? 'F' : ''); if (sig === this.sig.bas) return; this.sig.bas = sig;
+      const inv = Object.keys(BYK.ITEMS).filter((k) => sim.inv[k] > 0), m = this.mode, appel = sim.quete >= 4 && sim.portes.length > 0, cd = Math.ceil(sim.cdAppel), sig = inv.map((k) => k + sim.inv[k]).join() + (m ? m.type + m.k : '') + (appel ? 'A' + cd + '/' + sim.tailleVague() : '') + (this.feuille ? 'F' : ''); if (sig === this.sig.bas) return; this.sig.bas = sig;
       const c = this.cBas; this._vide(c); c.visible = !this.feuille; const L = this.L - 16, X = this.X + 8, yb = this.H - this.bas - 62; this.posInv = {}; const w3 = (L - 12) / 3;
       const nav = (i, coul, ic, t, f) => { const b = this.bouton(c, coul, X + i * (w3 + 6), yb, w3, 54, f); this.icone(b.dedans, ic, w3 / 2, 19, 30); this.txt(b.dedans, t, w3 / 2, 41, 13, ENCRE, { ax: 0.5 }); return b; };
       nav(0, 'beige', 'I_GoldCoin', 'Marché', () => this.ouvrir('marche')); nav(1, 'jaune', 'I_Chest01', 'Boutique', () => this.ouvrir('boutique')); nav(2, 'beige', 'S_Bow10', 'Royaume', () => this.ouvrir('royaume')); { const y = yb - (inv.length ? 164 : 92) - (m ? 38 : 0); [['+', 0.8], ['-', 1.25]].forEach(([t, k], i) => { const b = this.bouton(c, 'beige', X + L - 40, y + i * 44, 40, 40, () => { this.jeu.rendu.libre = true; this.jeu.rendu.dVoulu *= k; this.jeu.son('clic'); }); const g = new PIXI.Graphics(); g.beginFill(ENCRE).drawRect(12, 17, 16, 4); if (!i) g.drawRect(18, 11, 4, 16); g.endFill(); b.dedans.addChild(g); }); }
       this.posAppel = null; if (appel) { const y = yb - (inv.length ? 128 : 56) - (m ? 38 : 0), w = 136, b = this.bouton(c, cd ? 'gris' : 'rouge', X, y, w, 48, () => (sim.appeler() ? 0 : this.jeu.son('non'))); this.posAppel = { x: X, y, w, h: 48 }; this.icone(b.dedans, IC.appat, 23, 22, 32).alpha = cd ? 0.5 : 1; this.txt(b.dedans, 'Appâter', 44, 15, 17, cd ? 0x5b5148 : CREME); this.txt(b.dedans, cd ? 'dans ' + cd + ' s' : sim.tailleVague() + ' monstres', 44, 32, 12.5, cd ? 0x5b5148 : CREME, { max: w - 50 }); }
       this.posNav = [0, 1, 2].map((i) => ({ x: X + i * (w3 + 6), y: yb, w: w3, h: 54 }));
       if (m) { // consigne de pose
-        const y = yb - 74 - 38, t = m.type === 'depl' ? 'Touche la nouvelle case' : BYK.ITEMS[m.k].sur === 'path' ? 'Touche un chemin' : m.k === 'path' ? 'Touche une herbe ou le vide' : m.k === 'grass' ? 'Touche un chemin ou le vide' : 'Touche une herbe libre'; const z = this.zone(c, X, y, L, 34, () => {}); this.cadre(z, 'brun', 0, 0, L, 34); this.icone(z, 'v_' + m.k, 20, 15, 28); const paye = m.achat && !(sim.inv[m.k] > 0); if (paye) this.icone(z, 'I_GoldCoin', 46, 16, 18); this.txt(z, (paye ? fmt(sim.prix(m.k)) + ' : ' : BYK.ITEMS[m.k].nom + ' : ') + t.toLowerCase(), paye ? 58 : 38, 16, 14, CREME, { max: L - 124 }); this.bouton(z, 'rouge', L - 78, 2, 74, 29, () => this.annuler(), { txt: 'Annuler', t: 13, c: CREME });
+        const y = yb - 74 - 38, t = m.type === 'depl' ? 'Touche la nouvelle case' : BYK.ITEMS[m.k].sur === 'path' ? 'Touche un chemin' : m.k === 'path' ? 'Touche une herbe ou le vide' : m.k === 'grass' ? 'Touche un chemin ou le vide' : 'Touche une herbe libre'; const z = this.zone(c, X, y, L, 34, () => {}); this.cadre(z, 'brun', 0, 0, L, 34); this.icone(z, 'v_' + m.k, 20, 15, 28); this.txt(z, BYK.ITEMS[m.k].nom + ' : ' + t.toLowerCase(), 38, 16, 14, CREME, { max: L - 124 }); this.bouton(z, 'rouge', L - 78, 2, 74, 29, () => this.annuler(), { txt: 'Annuler', t: 13, c: CREME });
       }
       if (inv.length) {
         const y = yb - 70, z = this.zone(c, X, y, L, 64, () => {}); this.cadre(z, 'brun', 0, 0, L, 64); const fen = new PIXI.Container(); z.addChild(fen); const mk = new PIXI.Graphics(); mk.beginFill(0xffffff).drawRect(5, 0, L - 10, 64).endFill(); z.addChild(mk); fen.mask = mk; const tot = inv.length * 58; this.defilMax = { ...(this.defilMax || {}), inv: Math.max(0, tot - (L - 14)) }; this.defil.inv = Math.min(this.defil.inv, this.defilMax.inv); fen.x = -this.defil.inv; this.fenInv = fen; z.defil = 'inv'; z.clip = true;
-        inv.forEach((k, i) => { const sel = m && m.type === 'pose' && m.k === k; const b = this.bouton(fen, sel ? 'jaune' : 'beige', 7 + i * 58, 5, 54, 53, () => this.choisir(k)); this.icone(b.dedans, 'v_' + k, 27, 22, 40); if (sim.inv[k] > 0) this.txt(b.dedans, 'x' + sim.inv[k], 49, 43, 14, CREME, { ax: 1, bord: ENCRE }); else { this.icone(b.dedans, 'I_GoldCoin', 14, 42, 14); this.txt(b.dedans, fmt(sim.prix(k)), 49, 43, 14, sim.coins >= sim.prix(k) ? CREME : 0xffa08a, { ax: 1, bord: ENCRE, max: 28 }); } this.posInv[k] = { x: X + 7 + i * 58 - this.defil.inv, y: y + 5, w: 54, h: 53 }; });
+        inv.forEach((k, i) => { const sel = m && m.type === 'pose' && m.k === k; const b = this.bouton(fen, sel ? 'jaune' : 'beige', 7 + i * 58, 5, 54, 53, () => this.choisir(k)); this.icone(b.dedans, 'v_' + k, 27, 22, 40); this.txt(b.dedans, 'x' + sim.inv[k], 49, 43, 14, CREME, { ax: 1, bord: ENCRE }); this.posInv[k] = { x: X + 7 + i * 58 - this.defil.inv, y: y + 5, w: 54, h: 53 }; });
       }
     }
 
     // ---------- Feuilles ----------
     ouvrir(n, d) { this.jeu.son('ouvre'); this.feuille = n; this.fiche = d; this.mode = null; this.defil.liste = 0; this.sig = {}; this.tF = this.t; }
     fermer(muet) { if (!this.feuille) return; if (!muet) this.jeu.son('ferme'); const n = this.feuille; this.feuille = null; this.fiche = null; this.sig = {}; }
-    choisir(k, muet) { if (this.mode && this.mode.k === k) { this.annuler(); return; } const s = this.jeu.sim, achat = BYK.ITEMS[k].sur === 'vide'; if (achat && !(s.inv[k] > 0) && s.coins < s.prix(k)) { this.jeu.son('non'); return; } if (!muet) this.jeu.son('clic'); this.mode = { type: 'pose', k, achat }; this.cadrerSur(k); }
+    choisir(k, muet) { if (this.mode && this.mode.k === k) { this.annuler(); return; } if (!muet) this.jeu.son('clic'); this.mode = { type: 'pose', k }; this.cadrerSur(k); }
     cadrerSur() { this.jeu.casesSig = null; }
     annuler() { this.jeu.son('ferme'); this.mode = null; }
     _feuille(sim) {
       const f = this.feuille, c = this.cFeuille; if (!f) { if (c.children.length) this._vide(c); this.sig.f = null; return; }
-      const ici = f === 'poser'; if (ici && this.fiche.v !== this._etatCase(this.fiche.x, this.fiche.z)) { this.fermer(true); return; } const cs = f === 'fiche' ? sim.case(this.fiche.x, this.fiche.z) : null; if (f === 'fiche' && (!cs || (!cs.o && cs.t === 'castle' && !this.fiche))) { this.fermer(true); return; }
+      const cs = f === 'fiche' ? sim.case(this.fiche.x, this.fiche.z) : null; if (f === 'fiche' && (!cs || (!cs.o && cs.t === 'castle' && !this.fiche))) { this.fermer(true); return; }
       const sig = [f, this.onglet, Math.floor(sim.coins / Math.max(1, Math.pow(10, Math.floor(Math.log10(sim.coins + 1)) - 2))), ...Object.values(sim.res), sim.nbTuiles, JSON.stringify(sim.inv), JSON.stringify(sim.amel), sim.chateau, cs && (cs.o || '') + cs.n, JSON.stringify(sim.options), sim.periodesActives, this.confirme].join('|');
       if (sig !== this.sig.f) {
         this.sig.f = sig; this._vide(c); const v = this.zone(c, 0, 0, this.W, this.H, () => this.fermer()); const n = new PIXI.Graphics(); n.beginFill(0x1d120c, 0.32).drawRect(0, 0, this.W, this.H).endFill(); v.addChild(n); v.muet = true; this.fen = null; this['_' + f](sim, c, cs);
@@ -772,26 +772,13 @@ if (!globalThis.BYK.lot2) { globalThis.BYK.lot2 = true;
       const [f, W] = this._liste(p, 106, h - 114, l.length, hl);
       l.forEach(([k], j) => this._ligneAchat(sim, f, W, k, j * hl, hl, () => this.acheter(k)));
     }
-    // Boutique : on choisit, la feuille se ferme, chaque case touchée achète et pose
-    acheter(k) { const s = this.jeu.sim; if (!(s.inv[k] > 0) && (!s.debloque(k) || s.coins < s.prix(k))) { this.jeu.son('non'); return; } this.fermer(true); this.jeu.son('clic'); this.mode = { type: 'pose', k, achat: true }; this.cadrerSur(k); }
-    // Case touchée : tout ce qui peut aller là, acheté et posé d'un seul geste
-    _etatCase(x, z) { const c = this.jeu.sim.case(x, z); return c ? c.t + '/' + (c.o || '') : 'vide'; }
-    ouvrirIci(x, z) { this.ouvrir('poser', { x, z, v: this._etatCase(x, z) }); }
-    acheterIci(k, x, z) { const s = this.jeu.sim; if (!(s.inv[k] > 0) && !s.acheter(k)) { this.jeu.son('non'); return; } s.poser(k, x, z); this.fermer(true); }
-    _poser(sim, c) {
-      const { x, z } = this.fiche, q = sim.case(x, z), autre = q && (q.t === 'grass' ? 'path' : 'grass'), l = Object.keys(BYK.ITEMS).filter((k) => k !== autre && sim.peutPoser(k, x, z)).sort((a, b) => sim.debloque(b) - sim.debloque(a)), hl = 72, pied = q ? 50 : 0, h = Math.min(62 + l.length * hl + pied, 440, this.H - 200);
-      const p = this._panneau(c, 'Poser ici', q ? 'v_' + q.t : 'v_grass', h), L = this.L - 8; this.icone(p, 'I_GoldCoin', L - 132, 25, 24); this.txt(p, fmt(sim.coins), L - 118, 25, 18, 0xffdf6b, { max: 64 });
-      const [f, W] = this._liste(p, 52, h - 60 - pied, l.length, hl); l.forEach((k, j) => this._ligneAchat(sim, f, W, k, j * hl, hl, () => this.acheterIci(k, x, z)));
-      if (q) { // changer la nature de la tuile, ou la vendre
-        const n = sim.inv[autre] || 0, px = sim.prix(autre), ok = n > 0 || sim.coins >= px, w = Math.round((L - 22) * 0.6), b = this.bouton(p, ok ? 'vert' : 'gris', 8, h - 52, w, 42, () => this.acheterIci(autre, x, z)); this.icone(b.dedans, 'v_' + autre, 20, 18, 30); this.txt(b.dedans, autre === 'path' ? 'En chemin' : 'En herbe', 38, 19, 16, ENCRE, { max: w - 98 });
-        if (n) this.txt(b.dedans, 'x' + n, w - 12, 19, 15, ENCRE, { ax: 1 }); else { this.icone(b.dedans, 'I_GoldCoin', w - 46, 19, 18); this.txt(b.dedans, fmt(px), w - 35, 19, 15, ok ? ENCRE : 0x8a4a3a, { max: 30 }); }
-        this.bouton(p, 'beige', 14 + w, h - 52, L - 22 - w, 42, () => this.jeu.retirer(q, 'vendre'), { txt: 'Vendre  +' + fmt(sim.valeur(q.t)), t: 15 });
-      }
-    }
+    // Boutique : l'achat va dans le stock, la feuille reste ouverte. On pose ensuite depuis la barre du bas.
+    acheter(k) { if (!this.jeu.sim.acheter(k)) this.jeu.son('non'); }
     _ligneAchat(sim, f, W, k, y, hl, tap) {
-      const i = BYK.ITEMS[k], ok = sim.debloque(k), px = sim.prix(k), stock = sim.inv[k] > 0, a = stock || sim.coins >= px; this.cadre(f, 'beige', 0, y, W, hl - 5); this.cadre(f, 'beige_creux', 8, y + 7, 52, 52); const v = this.icone(f, 'v_' + k, 34, y + 32, 44); if (!ok) { v.tint = 0x4a4038; v.alpha = 0.7; }
+      const i = BYK.ITEMS[k], ok = sim.debloque(k), px = sim.prix(k), a = sim.coins >= px, n = sim.inv[k] || 0; this.cadre(f, 'beige', 0, y, W, hl - 5); this.cadre(f, 'beige_creux', 8, y + 7, 52, 52); const v = this.icone(f, 'v_' + k, 34, y + 32, 44); if (!ok) { v.tint = 0x4a4038; v.alpha = 0.7; }
+      if (n) this.txt(f, 'x' + n, 57, y + 49, 17, CREME, { ax: 1, bord: ENCRE }); // déjà en stock
       const lt = W - 60 - 118; this.txt(f, i.nom, 68, y + 17, 17, ENCRE, { max: lt }); this.txt(f, i.desc, 68, y + 29, 12.5, 0x7a5233, { large: lt, ay: 0, gras: false });
-      const b = this.bouton(f, (ok || stock) && a ? 'vert' : 'gris', W - 106, y + 11, 98, 44, () => (ok || stock ? tap() : this.jeu.son('non'))); if (stock) this.txt(b.dedans, 'Poser x' + sim.inv[k], 49, 20, 15, ENCRE, { ax: 0.5, max: 88 }); else if (ok) { this.icone(b.dedans, 'I_GoldCoin', 19, 20, 23); this.txt(b.dedans, fmt(px), 34, 20, 17, a ? ENCRE : 0x8a4a3a, { max: 58 }); } else { this.txt(b.dedans, 'À ' + i.need + ' tuiles', 49, 20, 13, 0x5b5148, { ax: 0.5, max: 88 }); }
+      const b = this.bouton(f, ok && a ? 'vert' : 'gris', W - 106, y + 11, 98, 44, () => (ok ? tap() : this.jeu.son('non'))); if (ok) { this.icone(b.dedans, 'I_GoldCoin', 19, 20, 23); this.txt(b.dedans, fmt(px), 34, 20, 17, a ? ENCRE : 0x8a4a3a, { max: 58 }); } else { this.txt(b.dedans, 'À ' + i.need + ' tuiles', 49, 20, 13, 0x5b5148, { ax: 0.5, max: 88 }); }
     }
     _marche(sim, c) {
       const p = this._panneau(c, 'Marché', 'I_GoldCoin', 330), L = this.L - 8, W = L - 16; let tot = 0; ['food', 'wood', 'iron'].forEach((k, j) => {
@@ -843,7 +830,7 @@ if (!globalThis.BYK.lot2) { globalThis.BYK.lot2 = true;
       if (!this.gCadre) { this.gCadre = new PIXI.Graphics(); c.addChild(this.gCadre); } this.gCadre.clear(); if (r) { const e = 2 + Math.round(2 + Math.sin(this.t * 6) * 2), x = r.x - e, y = r.y - e, w = r.w + e * 2, h = r.h + e * 2; for (const [c2, d] of [[0x3d2616, 0], [0xffd23c, 1.5]]) { const p = 6 - d * 2; this.gCadre.beginFill(c2).drawRect(x + 3, y - 3 + d, w - 6, p).drawRect(x + 3, y + h - 3 + d, w - 6, p).drawRect(x - 3 + d, y + 3, p, h - 6).drawRect(x + w - 3 + d, y + 3, p, h - 6).endFill(); } }
     }
     maj(sim, dt) {
-      this.t += dt; const d = sim.coins - this.affiche; this.affiche = Math.abs(d) < 1 ? sim.coins : this.affiche + d * Math.min(1, dt * 9); if (this.feuille !== 'reglages') this.confirme = false; if (this.mode && this.mode.type === 'pose' && !(sim.inv[this.mode.k] > 0) && !(this.mode.achat && sim.coins >= sim.prix(this.mode.k))) this.mode = null;
+      this.t += dt; const d = sim.coins - this.affiche; this.affiche = Math.abs(d) < 1 ? sim.coins : this.affiche + d * Math.min(1, dt * 9); if (this.feuille !== 'reglages') this.confirme = false; if (this.mode && this.mode.type === 'pose' && !(sim.inv[this.mode.k] > 0)) this.mode = null;
       this._hud(sim); this._barre(sim); this.cBas.visible = !this.feuille; this._feuille(sim); this._guide(sim); this._retours(dt);
     }
 
@@ -933,11 +920,11 @@ if (!globalThis.BYK.lot2) { globalThis.BYK.lot2 = true;
     _sol(x, y) {
       const R = this.rendu, S = this.sim, m = this.ui.mode, g = R.viser(x / this.W, y / this.H), cx = Math.round(g.x), cz = Math.round(g.z);
       if (m) {
-        if (m.type === 'pose') { if (S.peutPoser(m.k, cx, cz) && (S.inv[m.k] > 0 || (m.achat && S.acheter(m.k))) && S.poser(m.k, cx, cz)) { if (!m.achat && !(S.inv[m.k] > 0)) this.ui.mode = null; } else { const c = S.case(cx, cz); this.son('non'); this.ui.flot(g.x, 0.2, g.z, c && c.o && BYK.ITEMS[m.k].sur === 'vide' ? 'Retire l’objet d’abord' : 'Impossible', 0xff8a70, 15); } }
+        if (m.type === 'pose') { if (S.peutPoser(m.k, cx, cz) && S.poser(m.k, cx, cz)) { if (!(S.inv[m.k] > 0)) this.ui.mode = null; } else { const c = S.case(cx, cz); this.son('non'); this.ui.flot(g.x, 0.2, g.z, c && c.o && BYK.ITEMS[m.k].sur === 'vide' ? 'Retire l’objet d’abord' : 'Impossible', 0xff8a70, 15); } }
         else if (S.deplacer(m.x, m.z, cx, cz)) this.ui.mode = null; else if (cx === m.x && cz === m.z) this.ui.mode = null; else { this.son('non'); this.ui.flot(g.x, 0.2, g.z, 'Impossible', 0xff8a70, 15); } return;
       }
       const pres = (px, py, pz) => { const q = R.projeter(px, py, pz); return Math.hypot(q.u * this.W - x, q.v * this.H - y); }; let c = null, d = 24; // les objets au sol ne se touchent pas : ce sont les soldats qui ramassent
-      for (const q of S.cases.values()) if (q.o || q.t === 'castle') { const e = pres(q.x, q.o === 'tower' || q.t === 'castle' ? 0.45 : 0.2, q.z); if (e < d) { d = e; c = q; } } c = c || S.case(cx, cz); if (c && (c.o || c.t === 'castle')) this.ui.ouvrir('fiche', { x: c.x, z: c.z }); else if (c || S.peutPoser('grass', cx, cz)) this.ui.ouvrirIci(cx, cz);
+      for (const q of S.cases.values()) if (q.o || q.t === 'castle') { const e = pres(q.x, q.o === 'tower' || q.t === 'castle' ? 0.45 : 0.2, q.z); if (e < d) { d = e; c = q; } } c = c || S.case(cx, cz); if (c) this.ui.ouvrir('fiche', { x: c.x, z: c.z });
     }
 
     // ---------- Événements de la simulation : son, particules, textes ----------
@@ -970,7 +957,7 @@ if (!globalThis.BYK.lot2) { globalThis.BYK.lot2 = true;
     image() {
       if (!this.pret) return; const dt = Math.min(0.1, this.scene.getElapsedTime() / 1000); this._ecran(); this.audio.t += dt; this._entrees(dt); if (!this.pret) return; const S = this.sim, U = this.ui;
       let r = dt * this.vitesse; while (r > 1e-6) { S.tick(Math.min(r, 0.05)); r -= 0.05; } this._evenements(); if (this.input.anyMouseButtonPressed() || this.input.getAllTouchIdentifiers().length) this.touche = true; if (this.touche) this.musique();
-      let vue = null; const m = U.mode; if (m) { const sg = m.k + S.version; if (sg !== this.casesSig) { this.casesSig = sg; this.cases = S.casesValides(m.k); } vue = { cases: this.cases, vide: BYK.ITEMS[m.k].sur === 'vide' }; if (m.type === 'depl') vue.sel = m; } else if (U.fiche) { const c = S.case(U.fiche.x, U.fiche.z); if (!c) vue = { cases: [[U.fiche.x, U.fiche.z]], vide: true }; if (c) { vue = { sel: c }; const ry = c.o === 'tower' ? BYK.TOURS[c.n - 1].rayon : BYK.ARMES[c.o] && BYK.ARMES[c.o].rayon; if (ry) vue.rayon = { x: c.x, z: c.z, r: ry }; } }
+      let vue = null; const m = U.mode; if (m) { const sg = m.k + S.version; if (sg !== this.casesSig) { this.casesSig = sg; this.cases = S.casesValides(m.k); } vue = { cases: this.cases, vide: BYK.ITEMS[m.k].sur === 'vide' }; if (m.type === 'depl') vue.sel = m; } else if (U.fiche) { const c = S.case(U.fiche.x, U.fiche.z); if (c) { vue = { sel: c }; const ry = c.o === 'tower' ? BYK.TOURS[c.n - 1].rayon : BYK.ARMES[c.o] && BYK.ARMES[c.o].rayon; if (ry) vue.rayon = { x: c.x, z: c.z, r: ry }; } }
       this.rendu.maj(S, dt, vue); U.maj(S, dt); this.tSave = (this.tSave ?? 8) - dt; if (this.tSave <= 0) { this.tSave = 8; this.sauver(); }
     }
   }
@@ -986,7 +973,7 @@ gdjs.RoyaumeCode.eventsList0 = function(runtimeScene) {
 {
 
 
-gdjs.RoyaumeCode.userFunc0x964a60(runtimeScene);
+gdjs.RoyaumeCode.userFunc0x9b1d30(runtimeScene);
 
 }
 
@@ -994,7 +981,7 @@ gdjs.RoyaumeCode.userFunc0x964a60(runtimeScene);
 {
 
 
-gdjs.RoyaumeCode.userFunc0x9c7ab8(runtimeScene);
+gdjs.RoyaumeCode.userFunc0x96d0c8(runtimeScene);
 
 }
 
@@ -1002,7 +989,7 @@ gdjs.RoyaumeCode.userFunc0x9c7ab8(runtimeScene);
 {
 
 
-gdjs.RoyaumeCode.userFunc0x95a890(runtimeScene);
+gdjs.RoyaumeCode.userFunc0x9197e8(runtimeScene);
 
 }
 
