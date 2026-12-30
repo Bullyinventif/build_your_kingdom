@@ -4,10 +4,10 @@ gdjs.RoyaumeCode.idToCallbackMap = new Map();
 gdjs.RoyaumeCode.GDModelesObjects1= [];
 
 
-gdjs.RoyaumeCode.userFunc0x9b1d30 = function GDJSInlineCode(runtimeScene) {
+gdjs.RoyaumeCode.userFunc0x9b6068 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // Généré par tools/injecter.mjs à partir de src/ : ne pas modifier ici.
-if (globalThis.__BYK_V !== 'my9x09pl') { globalThis.__BYK_V = 'my9x09pl'; globalThis.BYK = {}; }
+if (globalThis.__BYK_V !== 'my9xp4jf') { globalThis.__BYK_V = 'my9xp4jf'; globalThis.BYK = {}; }
 if (!globalThis.BYK.lot0) { globalThis.BYK.lot0 = true;
 // ==== src/01-regles.js ====
 // Royaume Appât : règles et équilibrage. Aucune dépendance au moteur, testable avec Node (tools/simuler.mjs).
@@ -20,8 +20,8 @@ BYK.CFG = {
 
 // sur : 'vide' (tuile), 'grass', 'path' | need : nombre de tuiles pour débloquer
 BYK.ITEMS = {
-  grass: { nom: 'Herbe', cat: 'tuiles', sur: 'vide', prix: 8, x: 1.085, appat: 0.5, desc: 'Fait pousser des ressources' },
-  path: { nom: 'Chemin', cat: 'tuiles', sur: 'vide', prix: 14, x: 1.13, appat: 1.5, desc: 'Les monstres arrivent au bout' },
+  grass: { nom: 'Herbe', cat: 'tuiles', sur: 'vide', prix: 3, x: 1.03, appat: 0.1, desc: 'Fait pousser des ressources' },
+  path: { nom: 'Chemin', cat: 'tuiles', sur: 'vide', prix: 5, x: 1.04, appat: 1.5, desc: 'Les monstres arrivent au bout' },
   tower: { nom: 'Tour', cat: 'tours', sur: 'grass', prix: 120, x: 1.7, appat: 2, desc: 'Envoie des soldats' },
   tree: { nom: 'Sapins', cat: 'nature', sur: 'grass', prix: 24, x: 1.17, appat: 0.5, desc: 'Donne du bois', prod: ['wood', 0.055, 1] },
   wheat: { nom: 'Blé', cat: 'nature', sur: 'grass', prix: 30, x: 1.17, appat: 0.5, need: 8, desc: 'Donne de la nourriture', prod: ['food', 0.075, 1] },
@@ -143,7 +143,7 @@ BYK.QUETES = [
     recalculer() {
       this.nbTuiles = this.cases.size; let a = 0, stock = C.stockBase + BYK.CHATEAU[this.chateau - 1].stock;
       for (const c of this.cases.values()) { if (I[c.t]) a += I[c.t].appat; if (c.o) { a += I[c.o].appat * (c.n || 1); if (c.o === 'tower') stock += BYK.TOURS[c.n - 1].stock; } }
-      this.appat = a; this.stockMax = stock; this.version = (this.version || 0) + 1;
+      this.appat = Math.round(a * 10) / 10; this.stockMax = stock; this.version = (this.version || 0) + 1;
       // Chemins : parcours en largeur depuis le château
       for (const c of this.cases.values()) { c.d = -1; c.suiv = null; }
       const ch = this.case(0, 0); ch.d = 0; const q = [ch];
@@ -196,9 +196,10 @@ BYK.QUETES = [
     prix(k) { return Math.round(I[k].prix * Math.pow(I[k].x, this.achats[k] || 0)); }
     valeur(k, n = 1) { let v = I[k].prix * Math.pow(I[k].x, Math.max(0, (this.achats[k] || 0) - 1)); if (k === 'tower') for (let i = 1; i < n; i++) v += BYK.TOURS[i].cout.coins; return Math.floor(v / 2); }
     debloque(k) { return this.nbTuiles >= (I[k].need || 0); }
-    acheter(k) {
-      const p = this.prix(k); if (!this.debloque(k) || this.coins < p) return false;
-      this.coins -= p; this.achats[k] = (this.achats[k] || 0) + 1; this.inv[k] = (this.inv[k] || 0) + 1; this.emit('achat', { k }); return true;
+    prixLot(k, n) { let t = 0; for (let i = 0; i < n; i++) t += Math.round(I[k].prix * Math.pow(I[k].x, (this.achats[k] || 0) + i)); return t; }
+    acheter(k, n = 1) {
+      const p = this.prixLot(k, n); if (!this.debloque(k) || this.coins < p) return false;
+      this.coins -= p; this.achats[k] = (this.achats[k] || 0) + n; this.inv[k] = (this.inv[k] || 0) + n; this.emit('achat', { k }); return true;
     }
     gagner(v, compte = true) { this.coins += v; this.stats.gagne += v; if (compte) this._gain += v; }
     prixVente(k) { return C.prix[k] * BYK.CHATEAU[this.chateau - 1].prix; }
@@ -400,7 +401,7 @@ BYK.QUETES = [
 
 }
 };
-gdjs.RoyaumeCode.userFunc0x96d0c8 = function GDJSInlineCode(runtimeScene) {
+gdjs.RoyaumeCode.userFunc0x94cbd0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // Généré par tools/injecter.mjs à partir de src/ : ne pas modifier ici.
 if (!globalThis.BYK.lot1) { globalThis.BYK.lot1 = true;
@@ -673,7 +674,7 @@ if (!globalThis.BYK.lot1) { globalThis.BYK.lot1 = true;
 
 }
 };
-gdjs.RoyaumeCode.userFunc0x9197e8 = function GDJSInlineCode(runtimeScene) {
+gdjs.RoyaumeCode.userFunc0x954428 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // Généré par tools/injecter.mjs à partir de src/ : ne pas modifier ici.
 if (!globalThis.BYK.lot2) { globalThis.BYK.lot2 = true;
@@ -770,15 +771,18 @@ if (!globalThis.BYK.lot2) { globalThis.BYK.lot2 = true;
       const T = [['tuiles', 'Tuiles', 'v_grass'], ['tours', 'Tours', 'v_tower'], ['nature', 'Nature', 'v_tree'], ['armes', 'Armes', 'v_cannon']], w = (L - 16 - 12) / 4;
       T.forEach(([k, t, ic], i) => { const b = this.bouton(p, this.onglet === k ? 'jaune' : 'beige', 8 + i * (w + 4), 50, w, 50, () => { this.onglet = k; this.defil.liste = 0; this.jeu.son('clic'); }); this.icone(b.dedans, ic, w / 2, 17, 28); this.txt(b.dedans, t, w / 2, 38, 13, ENCRE, { ax: 0.5 }); });
       const [f, W] = this._liste(p, 106, h - 114, l.length, hl);
-      l.forEach(([k], j) => this._ligneAchat(sim, f, W, k, j * hl, hl, () => this.acheter(k)));
+      l.forEach(([k], j) => this._ligneAchat(sim, f, W, k, j * hl, hl, (n) => this.acheter(k, n)));
     }
     // Boutique : l'achat va dans le stock, la feuille reste ouverte. On pose ensuite depuis la barre du bas.
-    acheter(k) { if (!this.jeu.sim.acheter(k)) this.jeu.son('non'); }
+    acheter(k, n = 1) { if (!this.jeu.sim.acheter(k, n)) this.jeu.son('non'); }
     _ligneAchat(sim, f, W, k, y, hl, tap) {
       const i = BYK.ITEMS[k], ok = sim.debloque(k), px = sim.prix(k), a = sim.coins >= px, n = sim.inv[k] || 0; this.cadre(f, 'beige', 0, y, W, hl - 5); this.cadre(f, 'beige_creux', 8, y + 7, 52, 52); const v = this.icone(f, 'v_' + k, 34, y + 32, 44); if (!ok) { v.tint = 0x4a4038; v.alpha = 0.7; }
       if (n) this.txt(f, 'x' + n, 57, y + 49, 17, CREME, { ax: 1, bord: ENCRE }); // déjà en stock
-      const lt = W - 60 - 118; this.txt(f, i.nom, 68, y + 17, 17, ENCRE, { max: lt }); this.txt(f, i.desc, 68, y + 29, 12.5, 0x7a5233, { large: lt, ay: 0, gras: false });
-      const b = this.bouton(f, ok && a ? 'vert' : 'gris', W - 106, y + 11, 98, 44, () => (ok ? tap() : this.jeu.son('non'))); if (ok) { this.icone(b.dedans, 'I_GoldCoin', 19, 20, 23); this.txt(b.dedans, fmt(px), 34, 20, 17, a ? ENCRE : 0x8a4a3a, { max: 58 }); } else { this.txt(b.dedans, 'À ' + i.need + ' tuiles', 49, 20, 13, 0x5b5148, { ax: 0.5, max: 88 }); }
+      const lot = i.cat === 'tuiles', lt = W - 60 - (lot ? 172 : 118); this.txt(f, i.nom, 68, y + 17, 17, ENCRE, { max: lt }); this.txt(f, i.desc, 68, y + 29, 12.5, 0x7a5233, { large: lt, ay: 0, gras: false });
+      if (lot) { // tuiles : à l'unité ou par 5
+        [1, 5].forEach((q, j) => { const p = sim.prixLot(k, q), v = sim.coins >= p, b = this.bouton(f, v ? 'vert' : 'gris', W - 160 + j * 78, y + 7, 74, 52, () => tap(q)); this.txt(b.dedans, 'x' + q, 37, 13, 16, v ? ENCRE : 0x5b5148, { ax: 0.5 }); this.icone(b.dedans, 'I_GoldCoin', 17, 33, 18); this.txt(b.dedans, fmt(p), 29, 33, 15, v ? ENCRE : 0x8a4a3a, { max: 40 }); }); return;
+      }
+      const b = this.bouton(f, ok && a ? 'vert' : 'gris', W - 106, y + 11, 98, 44, () => (ok ? tap(1) : this.jeu.son('non'))); if (ok) { this.icone(b.dedans, 'I_GoldCoin', 19, 20, 23); this.txt(b.dedans, fmt(px), 34, 20, 17, a ? ENCRE : 0x8a4a3a, { max: 58 }); } else { this.txt(b.dedans, 'À ' + i.need + ' tuiles', 49, 20, 13, 0x5b5148, { ax: 0.5, max: 88 }); }
     }
     _marche(sim, c) {
       const p = this._panneau(c, 'Marché', 'I_GoldCoin', 330), L = this.L - 8, W = L - 16; let tot = 0; ['food', 'wood', 'iron'].forEach((k, j) => {
@@ -794,7 +798,7 @@ if (!globalThis.BYK.lot2) { globalThis.BYK.lot2 = true;
       K.forEach((k, j) => { const a = BYK.AMELIOS[k], ct = sim.coutAmel(k); ligne(j + 1, AMEL[k], a.nom + ' ' + sim.amel[k] + '/' + a.max, a.desc, ct, () => sim.ameliorer(k), !ct); });
     }
     _appat(sim, c) {
-      const p = this._panneau(c, 'Appât : ' + fmt(sim.appat), IC.appat, 196), L = this.L - 8; this.cadre(p, 'beige', 8, 52, L - 16, 134); const l = [['v_path', 'Plus ton royaume est grand et armé, plus il attire.'], ['E_Wood02', 'Plus d’appât : des monstres plus nombreux et plus forts.'], ['I_GoldCoin', 'Butin par monstre : +' + Math.round(sim.appat / 1.1) + ' %']]; l.forEach(([i, t], j) => { this.icone(p, i, 32, 78 + j * 41, 30); this.txt(p, t, 56, 78 + j * 41, 14, ENCRE, { large: L - 84, gras: false }); });
+      const p = this._panneau(c, 'Appât : ' + fmt(sim.appat), IC.appat, 196), L = this.L - 8; this.cadre(p, 'beige', 8, 52, L - 16, 134); const l = [['v_path', 'Chemins, tours et objets attirent. L’herbe, presque pas.'], ['E_Wood02', 'Plus d’appât : des monstres plus nombreux et plus forts.'], ['I_GoldCoin', 'Butin par monstre : +' + Math.round(sim.appat / 1.1) + ' %']]; l.forEach(([i, t], j) => { this.icone(p, i, 32, 78 + j * 41, 30); this.txt(p, t, 56, 78 + j * 41, 14, ENCRE, { large: L - 84, gras: false }); });
     }
     _fiche(sim, c, q) {
       const k = q.o || q.t, chateau = k === 'castle', I = chateau ? { nom: 'Château' } : BYK.ITEMS[k], tour = k === 'tower', h = tour ? 258 : chateau ? 130 : 176, vig = chateau ? 'v_castle' + sim.chateau : tour && q.n > 1 ? 'v_tower' + q.n : 'v_' + k, p = this._panneau(c, I.nom + (tour ? ' niv. ' + q.n : ''), vig, h), L = this.L - 8, W = L - 16; let y = 52;
@@ -973,7 +977,7 @@ gdjs.RoyaumeCode.eventsList0 = function(runtimeScene) {
 {
 
 
-gdjs.RoyaumeCode.userFunc0x9b1d30(runtimeScene);
+gdjs.RoyaumeCode.userFunc0x9b6068(runtimeScene);
 
 }
 
@@ -981,7 +985,7 @@ gdjs.RoyaumeCode.userFunc0x9b1d30(runtimeScene);
 {
 
 
-gdjs.RoyaumeCode.userFunc0x96d0c8(runtimeScene);
+gdjs.RoyaumeCode.userFunc0x94cbd0(runtimeScene);
 
 }
 
@@ -989,7 +993,7 @@ gdjs.RoyaumeCode.userFunc0x96d0c8(runtimeScene);
 {
 
 
-gdjs.RoyaumeCode.userFunc0x9197e8(runtimeScene);
+gdjs.RoyaumeCode.userFunc0x954428(runtimeScene);
 
 }
 
